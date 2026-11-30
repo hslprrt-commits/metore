@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Karina Seeds Pro | مكتشف وخريطة سيدات ماين كرافت</title>
+  <title>Karina Atlas 1.21+ | أطلس كرينا للسيدات والخرائط</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -19,11 +19,10 @@
           },
           colors: {
             obsidian: '#050508',
-            card: '#0c0c14',
-            elevated: '#141422',
-            neonPurple: '#9333ea',
-            electricViolet: '#a855f7',
-            neonCyan: '#06b6d4',
+            surface: '#0b0b12',
+            panel: '#12121d',
+            accentPurple: '#9333ea',
+            accentCyan: '#06b6d4',
           }
         }
       }
@@ -31,798 +30,309 @@
   </script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
+      margin: 0;
+      padding: 0;
       background-color: #050508;
       color: #f8fafc;
       font-family: 'Cairo', sans-serif;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(147, 51, 234, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.10) 0%, transparent 45%);
-      min-height: 100vh;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
     }
     .glass {
-      background: rgba(14, 14, 24, 0.78);
+      background: rgba(12, 12, 20, 0.86);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .glass-card {
-      background: linear-gradient(145deg, rgba(20, 20, 34, 0.85) 0%, rgba(10, 10, 18, 0.92) 100%);
-      border: 1px solid rgba(168, 85, 247, 0.18);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .glass-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(168, 85, 247, 0.5);
-      box-shadow: 0 12px 32px -10px rgba(147, 51, 234, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    canvas { touch-action: none; image-rendering: pixelated; }
-    .fullscreen-map-container {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 90 !important;
-      border-radius: 0 !important;
-      background: #050508 !important;
-      display: flex !important;
-      flex-direction: column !important;
-    }
-    .fullscreen-map-container #canvasWrapper {
-      height: calc(100vh - 140px) !important;
-      flex: 1 !important;
-    }
+    canvas { touch-action: none; display: block; }
   </style>
 </head>
-<body class="antialiased selection:bg-purple-600 selection:text-white pb-20">
+<body class="select-none">
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
-    <div class="glass border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm font-bold">
-      <span id="toastIcon" class="text-cyan-400 text-lg">✔</span>
-      <span id="toastMsg">تم النسخ بنجاح!</span>
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-all duration-200 -translate-y-2">
+    <div class="glass border-cyan-500/40 text-white px-4 py-2 rounded-xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold">
+      <span class="text-cyan-400">✔</span>
+      <span id="toastMsg">تم النسخ</span>
     </div>
   </div>
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 glass border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-600/30 font-black text-xl">
-          ⛏️
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-l from-purple-400 via-fuchsia-300 to-cyan-400 bg-clip-text text-transparent">
-              Karina Seeds Pro
-            </h1>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">1.21+</span>
-          </div>
-          <p class="text-[11px] text-slate-400">مكتبة السيدات الأسطورية + رادار البايومات والمعالم</p>
-        </div>
+  <!-- TOP BAR -->
+  <header id="topBar" class="fixed top-0 inset-x-0 z-30 glass px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="toggleMenuDrawer()" title="قائمة الأدوات" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white font-bold transition">
+        ☰
+      </button>
+      <div class="hidden sm:block leading-tight">
+        <div class="text-xs font-black bg-gradient-to-l from-purple-400 to-cyan-400 bg-clip-text text-transparent">Karina Atlas</div>
+        <div class="text-[10px] font-mono text-slate-400">MC 1.21+</div>
       </div>
-
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-1.5 bg-black/50 p-1 rounded-xl border border-white/10 overflow-x-auto no-scrollbar max-w-full">
-        <button onclick="switchTab('library')" id="tab-library" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-purple-600 text-white shadow-md transition whitespace-nowrap">
-          📚 المكتبة (<span id="totalSeedsCount">20</span>)
-        </button>
-        <button onclick="switchTab('map')" id="tab-map" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition whitespace-nowrap">
-          🗺️ خريطة السيد (ChunkBase Pro)
-        </button>
-        <button onclick="switchTab('compare')" id="tab-compare" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition whitespace-nowrap">
-          ⚖️ مقارنة سيدين
-        </button>
-        <button onclick="openAddModal()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition whitespace-nowrap">
-          ➕ أضف سيد
-        </button>
-      </nav>
     </div>
+
+    <!-- Seed Input & Go -->
+    <div class="flex items-center gap-1.5 flex-1 max-w-md">
+      <button onclick="randomSeed()" title="سيد عشوائي" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-sm shrink-0 transition">
+        🔀
+      </button>
+      <button onclick="goToSeedInput()" class="px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shrink-0 shadow-md shadow-emerald-600/20 transition">
+        اذهب
+      </button>
+      <input id="seedInput" type="text" value="2299600797755994639" onkeydown="if(event.key==='Enter') goToSeedInput()"
+        placeholder="أدخل السيد..."
+        class="w-full h-9 bg-black/75 border border-white/15 focus:border-cyan-400 rounded-xl px-3 font-mono text-xs sm:text-sm text-cyan-300 outline-none" />
+    </div>
+
+    <!-- Edition Selector -->
+    <select id="editionSelect" onchange="applySeedChange()" class="h-9 bg-black/75 border border-white/15 rounded-xl px-2 text-xs font-bold text-white outline-none shrink-0">
+      <option value="Java">Java</option>
+      <option value="Bedrock">Bedrock</option>
+    </select>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="max-w-7xl mx-auto px-4 pt-6">
+  <!-- MAP CANVAS WRAPPER -->
+  <div id="mapViewport" class="fixed inset-0 pt-[52px] pb-[64px] bg-[#040407]">
+    <canvas id="atlasCanvas"></canvas>
 
-    <!-- ==================== TAB 1: SEED LIBRARY ==================== -->
-    <section id="view-library" class="space-y-6">
-      <!-- Hero & Quick Actions -->
-      <div class="glass rounded-3xl p-5 sm:p-7 border border-purple-500/20 relative overflow-hidden">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div class="space-y-2 max-w-2xl">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
-              ✨ محدث لإصدار Tricky Trials 1.21+ (جافا وبيدروك)
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-black text-white leading-snug">
-              اكتشف أفضل سيدات ماين كرافت وافحصها على الخريطة فوراً
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              تصفح أكثر من 20 سيد موثق مع تقييم ذكي للموارد والمعالم، انسخ إحداثيات <code class="text-cyan-400 font-mono">/tp</code> بضغطة واحدة، أو افتح أي سيد في الرادار التفاعلي لمعاينة البايومات.
-            </p>
-          </div>
-          <div class="flex flex-wrap sm:flex-nowrap gap-2.5 shrink-0">
-            <button onclick="pickRandomSeed()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-extrabold text-sm shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 transition active:scale-95">
-              🎲 اقترح لي سيد أسطوري
-            </button>
-            <button onclick="switchTab('map')" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 font-extrabold text-sm flex items-center justify-center gap-2 transition active:scale-95">
-              🧭 افحص سيد خاص بك
-            </button>
-          </div>
-        </div>
+    <!-- Spawn Button -->
+    <button onclick="goToSpawn()" class="absolute top-16 right-3 z-20 glass hover:bg-purple-600/30 border-purple-500/40 text-white px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-lg transition">
+      <span class="text-cyan-400">◎</span>
+      <span>سباون</span>
+    </button>
 
-        <!-- Search & Filters -->
-        <div class="mt-6 pt-5 border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-5 relative">
-            <input id="searchInput" type="text" oninput="renderSeeds()" placeholder="ابحث بالاسم، كود السيد، البايوم، أو المعلم..."
-              class="w-full bg-black/60 border border-white/15 focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
-          </div>
-          <div class="md:col-span-3">
-            <select id="editionFilter" onchange="renderSeeds()" class="w-full bg-black/60 border border-white/15 focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
-              <option value="all">🎮 كل النسخ (Java & Bedrock)</option>
-              <option value="Both">🔗 متوافق مع الاثنين (Both)</option>
-              <option value="Java">☕ جافا فقط (Java)</option>
-              <option value="Bedrock">📱 بيدروك فقط (Bedrock)</option>
-            </select>
-          </div>
-          <div class="md:col-span-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white shrink-0">الكل</button>
-            <button onclick="setCategoryFilter('favorites')" data-cat="favorites" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0">❤️ المفضلة (<span id="favCount">0</span>)</button>
-            <button onclick="setCategoryFilter('تضاريس نادرة')" data-cat="تضاريس نادرة" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0">🏔️ تضاريس</button>
-            <button onclick="setCategoryFilter('معالم ومغامرات')" data-cat="معالم ومغامرات" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0">🏛️ معالم</button>
-            <button onclick="setCategoryFilter('سبيدرن وبداية قوية')" data-cat="سبيدرن وبداية قوية" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0">⚡ سبيدرن</button>
-            <button onclick="setCategoryFilter('بناء وجماليات')" data-cat="بناء وجماليات" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-slate-300 hover:bg-white/10 shrink-0">🌸 بناء</button>
-          </div>
-        </div>
-      </div>
+    <!-- Zoom Controls -->
+    <div class="absolute top-28 right-3 z-20 flex flex-col gap-1.5">
+      <button onclick="zoomAtCenter(1.35)" title="تكبير" class="w-9 h-9 rounded-xl glass hover:bg-white/15 text-white font-black text-base shadow-lg transition">+</button>
+      <button onclick="zoomAtCenter(0.74)" title="تصغير" class="w-9 h-9 rounded-xl glass hover:bg-white/15 text-white font-black text-base shadow-lg transition">−</button>
+    </div>
 
-      <!-- Backup / Restore Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
-        <div>يتم حفظ مفضلتك وسيداتك المخصصة تلقائياً على جهازك.</div>
-        <div class="flex items-center gap-2">
-          <button onclick="exportSeedsJSON()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">📤 تصدير JSON</button>
-          <label class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 cursor-pointer transition">
-            📥 استيراد JSON
-            <input type="file" accept=".json" onchange="importSeedsJSON(event)" class="hidden" />
-          </label>
-        </div>
-      </div>
+    <!-- Live Coords & Biome Pill -->
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 glass border-cyan-500/30 rounded-2xl px-3.5 py-2 flex items-center gap-3 text-xs shadow-2xl max-w-[95vw]">
+      <span id="liveBiomeName" class="font-extrabold text-cyan-300 truncate">تايغا</span>
+      <span class="text-white/20">|</span>
+      <span id="liveCoords" class="font-mono text-slate-200 whitespace-nowrap">X: 0 · Z: 0</span>
+      <button onclick="copyLiveTp()" title="نسخ أمر الانتقال" class="px-2 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600 text-white font-mono text-[11px] transition">
+        /tp
+      </button>
+    </div>
 
-      <!-- Seeds Grid -->
-      <div id="seedsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- ==================== TAB 2: INTERACTIVE SEED MAP (CHUNKBASE PRO) ==================== -->
-    <section id="view-map" class="hidden space-y-5">
-      <!-- Top Control Panel -->
-      <div class="glass rounded-3xl p-4 sm:p-6 border border-cyan-500/25 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-              <span>🗺️ رادار البايومات والمعالم</span>
-              <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">ChunkBase Pro</span>
-            </h2>
-            <p class="text-xs text-slate-400">أدخل أي رقم أو نص سيد لمعاينة خريطة البايومات، السلايم تشنك، وأقرب المعالم فوراً</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="saveCurrentMapSeedToLibrary()" class="px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 text-purple-300 border border-purple-500/40 text-xs font-bold transition">
-              💾 حفظ في المكتبة
-            </button>
-            <button onclick="exportMapPNG()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 border border-cyan-500/40 text-xs font-bold transition">
-              📸 حفظ صورة الخريطة
-            </button>
-          </div>
-        </div>
-
-        <!-- Seed Input & Config Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div class="lg:col-span-4 flex gap-2">
-            <input id="mapSeedInput" type="text" value="-4539534291321985371" placeholder="اكتب كود السيد أو أي كلمة..."
-              class="w-full bg-black/70 border border-white/15 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 font-mono text-sm text-cyan-300 outline-none" />
-            <button onclick="randomizeMapSeed()" title="سيد عشوائي" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold transition">🎲</button>
-          </div>
-
-          <div class="lg:col-span-2">
-            <select id="mapEditionSelect" onchange="updateMapSeed()" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
-              <option value="Java">☕ Java 1.21+</option>
-              <option value="Bedrock">📱 Bedrock 1.21+</option>
-            </select>
-          </div>
-
-          <div class="lg:col-span-2">
-            <select id="mapDimensionSelect" onchange="updateMapSeed()" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
-              <option value="overworld">🌍 العالم العادي (Overworld)</option>
-              <option value="nether">🔥 النذر (The Nether)</option>
-              <option value="end">🌌 الإند (The End)</option>
-            </select>
-          </div>
-
-          <div class="lg:col-span-4 flex items-center gap-2">
-            <input id="gotoX" type="number" placeholder="X" class="w-20 bg-black/70 border border-white/15 rounded-xl px-2.5 py-2.5 font-mono text-xs text-white text-center outline-none" />
-            <input id="gotoZ" type="number" placeholder="Z" class="w-20 bg-black/70 border border-white/15 rounded-xl px-2.5 py-2.5 font-mono text-xs text-white text-center outline-none" />
-            <button onclick="jumpToCoords()" class="flex-1 py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition">
-              🎯 انتقال
-            </button>
-            <button onclick="updateMapSeed()" class="py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition">
-              تحديث
-            </button>
-          </div>
-        </div>
-
-        <!-- Pro Tools Bar: Smart Radar + Layers -->
-        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <!-- Closest Structure Finder -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-bold text-slate-400 ml-1">📡 أقرب معلم:</span>
-            <button onclick="findNearestStructure('village')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition">🏘️ قرية</button>
-            <button onclick="findNearestStructure('trial')" class="px-2.5 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 text-xs font-bold transition">銅 غرفة محاكمة</button>
-            <button onclick="findNearestStructure('ancient')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition">🏛️ مدينة قديمة</button>
-            <button onclick="findNearestStructure('portal')" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-500/30 text-xs font-bold transition">🟣 بوابة محطمة</button>
-            <button onclick="findNearestStructure('fortress')" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 text-xs font-bold transition">🏰 قلعة نذر</button>
-          </div>
-
-          <!-- Map Layers Toggles -->
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <label class="flex items-center gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-lg cursor-pointer border border-white/10">
-              <input type="checkbox" id="toggleStructures" checked onchange="drawMap()" class="accent-purple-500">
-              <span>📍 المعالم</span>
-            </label>
-            <label class="flex items-center gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-lg cursor-pointer border border-white/10">
-              <input type="checkbox" id="toggleSlime" onchange="drawMap()" class="accent-lime-400">
-              <span class="text-lime-300">🟩 سلايم تشنك</span>
-            </label>
-            <label class="flex items-center gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-lg cursor-pointer border border-white/10">
-              <input type="checkbox" id="toggleGrid" onchange="drawMap()" class="accent-cyan-400">
-              <span># شبكة 16×16</span>
-            </label>
-            <button onclick="toggleFullscreenMap()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold transition">
-              ⛶ ملء الشاشة
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Interactive Canvas Container -->
-      <div id="mapContainer" class="glass rounded-3xl overflow-hidden border border-white/15 relative">
-        <!-- Live HUD Top Bar -->
-        <div class="bg-black/80 px-4 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-3 font-mono">
-            <span class="text-slate-400">الإحداثيات: <strong id="hudCoords" class="text-cyan-400">X: 0, Z: 0</strong></span>
-            <span class="text-slate-400">الارتفاع المتوقع: <strong id="hudY" class="text-emerald-400">Y: ~72</strong></span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-slate-400">البايوم:</span>
-            <span id="hudBiome" class="px-2.5 py-0.5 rounded-md bg-purple-500/20 text-purple-200 font-bold">سهول (Plains)</span>
-            <button onclick="copyHoveredTp()" class="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-mono text-[11px] transition">
-              📋 نسخ /tp
-            </button>
-          </div>
-        </div>
-
-        <!-- Canvas Area -->
-        <div id="canvasWrapper" class="relative w-full h-[460px] sm:h-[540px] bg-[#040407] cursor-grab active:cursor-grabbing select-none">
-          <canvas id="seedCanvas" class="w-full h-full block"></canvas>
-
-          <!-- Floating Zoom Controls -->
-          <div class="absolute bottom-4 left-4 flex flex-col gap-1.5 z-10">
-            <button onclick="zoomMap(1.35)" class="w-10 h-10 rounded-xl glass hover:bg-purple-600/40 text-white font-black text-lg shadow-lg">+</button>
-            <button onclick="zoomMap(0.74)" class="w-10 h-10 rounded-xl glass hover:bg-purple-600/40 text-white font-black text-lg shadow-lg">−</button>
-            <button onclick="resetMapView()" title="العودة لنقطة البداية (0,0)" class="w-10 h-10 rounded-xl glass hover:bg-cyan-600/40 text-cyan-300 font-bold text-xs shadow-lg">0,0</button>
-          </div>
-
-          <!-- Selected Structure Popup Card -->
-          <div id="structurePopup" class="hidden absolute top-4 right-4 z-20 glass border-cyan-500/50 rounded-2xl p-4 max-w-xs shadow-2xl space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span id="popupIcon" class="text-2xl">🏘️</span>
-                <div>
-                  <h4 id="popupTitle" class="font-bold text-white text-sm">قرية سهول</h4>
-                  <p id="popupCoords" class="font-mono text-xs text-cyan-400">X: 120, Y: 70, Z: -240</p>
-                </div>
-              </div>
-              <button onclick="closeStructurePopup()" class="text-slate-400 hover:text-white text-sm">✕</button>
-            </div>
-            <p id="popupDist" class="text-[11px] text-slate-300">المسافة من نقطة البداية: 268 بلوك</p>
-            <button id="popupCopyBtn" class="w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-bold text-xs shadow-md">
-              📋 نسخ أمر /tp
-            </button>
-          </div>
-        </div>
-
-        <!-- Bottom Interactive Biome Legend & Nether Calculator -->
-        <div class="bg-black/85 p-4 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          <!-- Biome Filter Legend -->
-          <div class="lg:col-span-8 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-300">🎨 دليل البايومات (اضغط على أي بايوم لإبرازه على الخريطة):</span>
-              <button id="clearBiomeHighlightBtn" onclick="setHighlightedBiome(null)" class="hidden text-[11px] text-cyan-400 hover:underline">إظهار الكل</button>
-            </div>
-            <div id="biomeLegend" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <!-- Nether Portal Sync Calculator -->
-          <div class="lg:col-span-4 glass rounded-2xl p-3 border border-red-500/25 space-y-2">
-            <div class="text-xs font-bold text-red-300 flex items-center justify-between">
-              <span>🔥 حاسبة ربط بوابات النذر (1:8)</span>
-              <span class="text-[10px] text-slate-400 font-mono">Overworld ↔ Nether</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="bg-black/60 p-2 rounded-xl border border-white/10">
-                <div class="text-[10px] text-slate-400 mb-1">العالم العادي (X, Z)</div>
-                <div class="flex gap-1">
-                  <input id="calcOwX" type="number" value="800" oninput="syncPortal('ow')" class="w-full bg-white/5 rounded px-1.5 py-1 font-mono text-white text-center outline-none">
-                  <input id="calcOwZ" type="number" value="-400" oninput="syncPortal('ow')" class="w-full bg-white/5 rounded px-1.5 py-1 font-mono text-white text-center outline-none">
-                </div>
-              </div>
-              <div class="bg-black/60 p-2 rounded-xl border border-red-500/20">
-                <div class="text-[10px] text-red-300 mb-1">النذر (X, Z)</div>
-                <div class="flex gap-1">
-                  <input id="calcNetherX" type="number" value="100" oninput="syncPortal('nether')" class="w-full bg-white/5 rounded px-1.5 py-1 font-mono text-red-200 text-center outline-none">
-                  <input id="calcNetherZ" type="number" value="-50" oninput="syncPortal('nether')" class="w-full bg-white/5 rounded px-1.5 py-1 font-mono text-red-200 text-center outline-none">
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: SEED COMPARATOR ==================== -->
-    <section id="view-compare" class="hidden space-y-5">
-      <div class="glass rounded-3xl p-5 sm:p-7 border border-purple-500/25 space-y-6">
+    <!-- Selected Point / Structure Card -->
+    <div id="inspectCard" class="hidden absolute top-16 left-3 z-20 glass border-purple-500/40 rounded-2xl p-3.5 w-64 shadow-2xl space-y-2 text-xs">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <h2 class="text-xl sm:text-2xl font-black text-white">⚖️ مقارنة السيدات جنباً إلى جنب</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">قارن بين أي سيدين من المكتبة أو أدخل أي كودين لمعرفة أيهما أفضل للبداية، السبيدرن، وتوفر المعالم حول نقطة الريسبون.</p>
+          <div id="inspectTitle" class="font-black text-white text-sm">معلم</div>
+          <div id="inspectSub" class="text-[11px] text-cyan-300 font-mono">X: 0, Y: 70, Z: 0</div>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <label class="text-xs font-bold text-purple-300">السيد الأول (A)</label>
-            <select id="compareSelectA" onchange="runComparison()" class="w-full bg-black/70 border border-purple-500/30 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></select>
-          </div>
-          <div class="space-y-2">
-            <label class="text-xs font-bold text-cyan-300">السيد الثاني (B)</label>
-            <select id="compareSelectB" onchange="runComparison()" class="w-full bg-black/70 border border-cyan-500/30 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></select>
-          </div>
-        </div>
-
-        <div id="comparisonResult" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        <button onclick="closeInspectCard()" class="text-slate-400 hover:text-white font-bold">✕</button>
       </div>
-    </section>
-  </main>
-
-  <!-- ==================== ADD CUSTOM SEED MODAL ==================== -->
-  <div id="addSeedModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl max-w-lg w-full p-6 border border-purple-500/40 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-white">➕ إضافة سيد جديد للمكتبة</h3>
-        <button onclick="closeAddModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">اسم السيد</label>
-          <input id="newSeedTitle" type="text" placeholder="مثال: وادي الكرز العملاق مع قرية" class="w-full bg-black/70 border border-white/15 rounded-xl px-3.5 py-2 text-white outline-none">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">كود السيد (Seed)</label>
-            <input id="newSeedCode" type="text" placeholder="-1234567890" class="w-full bg-black/70 border border-white/15 rounded-xl px-3.5 py-2 font-mono text-cyan-300 outline-none">
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">النسخة المتوافقة</label>
-            <select id="newSeedEdition" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-white outline-none">
-              <option value="Both">Both (جافا وبيدروك)</option>
-              <option value="Java">Java فقط</option>
-              <option value="Bedrock">Bedrock فقط</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">التصنيف</label>
-            <select id="newSeedCategory" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-white outline-none">
-              <option value="تضاريس نادرة">🏔️ تضاريس نادرة</option>
-              <option value="معالم ومغامرات">🏛️ معالم ومغامرات</option>
-              <option value="سبيدرن وبداية قوية">⚡ سبيدرن وبداية قوية</option>
-              <option value="بناء وجماليات">🌸 بناء وجماليات</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">البايوم الرئيسي</label>
-            <input id="newSeedBiome" type="text" placeholder="أزهار الكرز (Cherry Grove)" class="w-full bg-black/70 border border-white/15 rounded-xl px-3.5 py-2 text-white outline-none">
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">وصف المميزات</label>
-          <textarea id="newSeedDesc" rows="2" placeholder="اكتب تفاصيل المعالم والكنوز الموجودة في السيد..." class="w-full bg-black/70 border border-white/15 rounded-xl px-3.5 py-2 text-white outline-none"></textarea>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">إحداثية X</label>
-            <input id="newSeedX" type="number" value="0" class="w-full bg-black/70 border border-white/15 rounded-xl px-2.5 py-1.5 font-mono text-white outline-none">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">إحداثية Y</label>
-            <input id="newSeedY" type="number" value="80" class="w-full bg-black/70 border border-white/15 rounded-xl px-2.5 py-1.5 font-mono text-white outline-none">
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">إحداثية Z</label>
-            <input id="newSeedZ" type="number" value="0" class="w-full bg-black/70 border border-white/15 rounded-xl px-2.5 py-1.5 font-mono text-white outline-none">
-          </div>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeAddModal()" class="px-4 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold">إلغاء</button>
-        <button onclick="saveNewSeed()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-bold shadow-lg">حفظ السيد</button>
+      <div id="inspectMeta" class="text-[11px] text-slate-300">المسافة من السباون: 0 بلوك</div>
+      <div class="flex items-center gap-1.5 pt-1">
+        <button id="inspectCopyBtn" class="flex-1 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition">
+          نسخ /tp
+        </button>
+        <button id="inspectSavePinBtn" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 font-bold transition" title="حفظ كعلامة">
+          ★
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- BOTTOM SHEET DRAWER -->
+  <div id="toolSheet" class="hidden fixed inset-x-0 bottom-[64px] z-30 glass border-t border-purple-500/30 rounded-t-3xl max-h-[62vh] flex flex-col shadow-2xl">
+    <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between shrink-0">
+      <h3 id="sheetTitle" class="text-sm font-black text-white">الأداة</h3>
+      <button onclick="closeToolSheet()" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 text-xs font-bold">✕</button>
+    </div>
+
+    <div id="sheetBody" class="p-4 overflow-y-auto no-scrollbar space-y-3 text-xs">
+      <!-- Panel 1: Biomes -->
+      <div id="panel-biomes" class="sheet-panel hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">اضغط على منطقة أحيائية لإبرازها على الخريطة:</span>
+          <button onclick="setHighlightedBiome(null)" class="text-cyan-400 font-bold hover:underline">إظهار الكل</button>
+        </div>
+        <div id="biomeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- Panel 2: Finder -->
+      <div id="panel-finder" class="sheet-panel hidden space-y-2.5">
+        <p class="text-slate-400">البحث عن أقرب معلم محسوب من إحداثيات مركز الخريطة الحالية والانتقال إليه:</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button onclick="findNearest('village')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition">🏘️ قرية (Village)</button>
+          <button onclick="findNearest('trial')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition">銅 غرفة محاكمة</button>
+          <button onclick="findNearest('ancient')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition">🏛️ مدينة قديمة</button>
+          <button onclick="findNearest('portal')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition">🟣 بوابة محطمة</button>
+          <button onclick="findNearest('outpost')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition">🏹 برج اللصوص</button>
+          <button onclick="findNearest('monument')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition">🔱 معبد المحيط</button>
+        </div>
+        <div id="finderResult" class="text-cyan-300 font-mono pt-1"></div>
+      </div>
+
+      <!-- Panel 3: Settings -->
+      <div id="panel-settings" class="sheet-panel hidden space-y-3">
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+          <span class="font-bold text-white">إظهار المعالم (Structures)</span>
+          <input type="checkbox" id="optStructures" checked onchange="drawAtlas()" class="accent-purple-500 w-4 h-4">
+        </label>
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+          <span class="font-bold text-lime-300">سلايم تشنك (Slime Chunks - 64-bit)</span>
+          <input type="checkbox" id="optSlime" onchange="drawAtlas()" class="accent-lime-400 w-4 h-4">
+        </label>
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+          <span class="font-bold text-cyan-300">شبكة التشنكات (16×16 Chunk Grid)</span>
+          <input type="checkbox" id="optGrid" onchange="drawAtlas()" class="accent-cyan-400 w-4 h-4">
+        </label>
+        <div class="flex gap-2 pt-1">
+          <button onclick="exportAtlasPNG()" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold transition">
+            تصدير صورة PNG
+          </button>
+          <button onclick="resetCamera()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition">
+            إعادة ضبط الزوم
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel 4: Pins & Curated Seeds -->
+      <div id="panel-pins" class="sheet-panel hidden space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-amber-300">العلامات المحفوظة (Pins)</span>
+            <button onclick="addPinAtCenter()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/30 font-bold">
+              + حفظ المركز الحالي
+            </button>
+          </div>
+          <div id="pinsList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-white/10">
+          <span class="font-extrabold text-purple-300">سيدات مختارة 1.21+</span>
+          <div id="curatedSeedsList" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDE DRAWER (FROM ☰) -->
+  <div id="menuDrawer" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex" onclick="if(event.target===this) toggleMenuDrawer()">
+    <div class="w-72 max-w-[82vw] h-full glass border-l border-white/10 p-4 flex flex-col justify-between">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <span class="font-black text-base text-white">Karina Atlas</span>
+          <button onclick="toggleMenuDrawer()" class="text-slate-400 hover:text-white font-bold">✕</button>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="text-slate-400 font-bold">انتقال سريع لإحداثيات (X, Z)</div>
+          <div class="flex gap-2">
+            <input id="quickX" type="number" placeholder="X" class="w-full bg-black/70 border border-white/15 rounded-xl px-2.5 py-2 font-mono text-white outline-none">
+            <input id="quickZ" type="number" placeholder="Z" class="w-full bg-black/70 border border-white/15 rounded-xl px-2.5 py-2 font-mono text-white outline-none">
+            <button onclick="quickJump()" class="px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold">اذهب</button>
+          </div>
+        </div>
+      </div>
+      <div class="text-[11px] text-slate-500 font-mono">64-bit BigInt Engine · 1.21+</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (4 TABS) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-white/10 h-[64px] grid grid-cols-4 items-center px-1">
+    <button onclick="openSheet('biomes')" id="nav-biomes" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:text-white transition">
+      <span class="text-lg leading-none">🌲</span>
+      <span class="text-[11px] font-bold">المناطق الأحيائية</span>
+    </button>
+    <button onclick="openSheet('finder')" id="nav-finder" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:text-white transition">
+      <span class="text-lg leading-none">🔍</span>
+      <span class="text-[11px] font-bold">الباحث</span>
+    </button>
+    <button onclick="openSheet('settings')" id="nav-settings" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:text-white transition">
+      <span class="text-lg leading-none">⚙️</span>
+      <span class="text-[11px] font-bold">إعدادات الخريطة</span>
+    </button>
+    <button onclick="openSheet('pins')" id="nav-pins" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:text-white transition">
+      <span class="text-lg leading-none">📍</span>
+      <span class="text-[11px] font-bold">علامات</span>
+    </button>
+  </nav>
+
   <script>
-    // ==================== 1. CURATED SEEDS DATABASE (20 SEEDS) ====================
-    const DEFAULT_SEEDS = [
-      {
-        id: 'seed-1',
-        title: 'وادي أزهار الكرز المحاط بالقمم الثلجية',
-        seed: '-4539534291321985371',
-        edition: 'Both',
-        category: 'بناء وجماليات',
-        biome: 'Cherry Grove & Jagged Peaks',
-        score: 97,
-        desc: 'فوهة طبيعية ساحرة من أشجار الكرز الوردية محاطة بسلسلة جبال ثلجية شاهقة مع قرية عند الحافة ومدينة قديمة أسفل الجبل مباشرة.',
-        landmarks: [
-          { name: 'مركز وادي الكرز', x: 120, y: 112, z: -180 },
-          { name: 'المدينة القديمة السفلية', x: 145, y: -51, z: -210 },
-          { name: 'قرية الحافة الثلجية', x: 260, y: 105, z: -140 }
-        ]
-      },
-      {
-        id: 'seed-2',
-        title: 'بداية غرفة المحاكمة (Trial Chamber) تحت الريسبون',
-        seed: '7092837461529384712',
-        edition: 'Both',
-        category: 'معالم ومغامرات',
-        biome: 'Plains & Lush Caves',
-        score: 96,
-        desc: 'تبدأ فوق قرية سهول مباشرة، وتحتها مباشرة تقع غرفة محاكمة عملاقة (Trial Chamber) متصلة بكهف خصيب مليء بالأكسلوتل والدايموند.',
-        landmarks: [
-          { name: 'غرفة المحاكمة 1.21', x: 48, y: -24, z: 64 },
-          { name: 'قرية نقطة البداية', x: 16, y: 71, z: 32 },
-          { name: 'الكهف الخصيب', x: 90, y: 18, z: 110 }
-        ]
-      },
-      {
-        id: 'seed-3',
-        title: 'سبيدرن بوابة الإند المكتملة تقريباً + 3 حدادين',
-        seed: '3847592019283746510',
-        edition: 'Java',
-        category: 'سبيدرن وبداية قوية',
-        biome: 'Savanna & Stronghold',
-        score: 99,
-        desc: 'سيد خارق للسبيدرن؛ قرية بها 3 حدادين توفر دروع وأدوات حديدية كاملة، وبوابة محطمة تنقلك مباشرة بجانب قلعة النذر، وسترونغهولد قريب جداً.',
-        landmarks: [
-          { name: 'قرية الحدادين الثلاثة', x: 80, y: 68, z: -96 },
-          { name: 'بوابة النذر المحطمة', x: 144, y: 70, z: -128 },
-          { name: 'غرفة بوابة الإند', x: 640, y: 24, z: -512 }
-        ]
-      },
-      {
-        id: 'seed-4',
-        title: 'الحديقة الشاحبة (Pale Garden) وقصر الغابة المظلمة',
-        seed: '-8273645192039485716',
-        edition: 'Both',
-        category: 'معالم ومغامرات',
-        biome: 'Pale Garden & Dark Forest',
-        score: 95,
-        desc: 'قصر Woodland Mansion ضخم يندمج بشكل نادر مع بايوم الحديقة الشاحبة الغامض مع قرية مجاورة وبوابة محطمة على بعد خطوات.',
-        landmarks: [
-          { name: 'قصر الغابة والحديقة الشاحبة', x: 310, y: 76, z: 240 },
-          { name: 'قرية الغابة', x: 180, y: 69, z: 150 }
-        ]
-      },
-      {
-        id: 'seed-5',
-        title: 'أرخبيل البقاء الأسطوري ومعبد المحيط',
-        seed: '1928374650192837465',
-        edition: 'Both',
-        category: 'تضاريس نادرة',
-        biome: 'Warm Ocean & Coral Reef',
-        score: 92,
-        desc: 'جزيرة استوائية صغيرة محاطة بالشعاب المرجانية المضيئة، وعلى بعد 200 بلوك يقع معبد المحيط وحطام سفينتين مليئتين بالكنوز.',
-        landmarks: [
-          { name: 'جزيرة البداية', x: 0, y: 66, z: 0 },
-          { name: 'معبد المحيط', x: 240, y: 58, z: -220 },
-          { name: 'حطام السفينة الملكية', x: -130, y: 52, z: 140 }
-        ]
-      },
-      {
-        id: 'seed-6',
-        title: 'الأراضي الوعرة (Badlands) و5 مناجم ذهبية مكشوفة',
-        seed: '-6152438970123456789',
-        edition: 'Both',
-        category: 'سبيدرن وبداية قوية',
-        biome: 'Wooded Badlands',
-        score: 94,
-        desc: 'جبال طينية ملونة مذهلة تخترقها 5 مناجم مهجورة على السطح مليئة بصناديق العربات وكميات ضخمة من الذهب المكشوف.',
-        landmarks: [
-          { name: 'المنجم السطحي الأول', x: 64, y: 84, z: 48 },
-          { name: 'قرية الصحراء المجاورة', x: -210, y: 67, z: 190 }
-        ]
-      },
-      {
-        id: 'seed-7',
-        title: 'بحيرة الكريستال والكهف المضيء العملاق',
-        seed: '5544332211998877665',
-        edition: 'Both',
-        category: 'تضاريس نادرة',
-        biome: 'Meadow & Dripstone Caves',
-        score: 93,
-        desc: 'فتحة كهف عملاقة وسط مرج أخضر تكشف عن بحيرة جوفية مضيئة وشلالات حمم بركانية ودايموند مكشوف في الجدران.',
-        landmarks: [
-          { name: 'مدخل الكهف العملاق', x: 35, y: 78, z: -55 },
-          { name: 'بحيرة الدايموند الجوفية', x: 72, y: -42, z: -88 }
-        ]
-      },
-      {
-        id: 'seed-8',
-        title: 'جزيرة الفطر العملاقة (Mushroom Fields) الآمنة تماماً',
-        seed: '-9081726354453627189',
-        edition: 'Both',
-        category: 'بناء وجماليات',
-        biome: 'Mushroom Fields',
-        score: 95,
-        desc: 'جزيرة فطر ضخمة جداً لا يرسبن فيها أي وحوش معادية ليلاً أو نهاراً، مثالية لبناء قاعدة عملاقة ومزارع آمنة 100%.',
-        landmarks: [
-          { name: 'قلب جزيرة الفطر', x: 110, y: 71, z: 95 },
-          { name: 'معبد محيط قريب', x: 420, y: 55, z: 310 }
-        ]
-      },
-      {
-        id: 'seed-9',
-        title: 'شلالات السافانا المعلقة فوق السحاب',
-        seed: '8473625140987654321',
-        edition: 'Bedrock',
-        category: 'تضاريس نادرة',
-        biome: 'Windswept Savanna',
-        score: 94,
-        desc: 'تشكيلات صخرية معلقة في السماء بارتفاع Y=190 تتدفق منها شلالات المياه وسط السحب مع قرية مبنية على المنحدرات.',
-        landmarks: [
-          { name: 'القمة المعلقة الكبرى', x: 160, y: 185, z: -120 },
-          { name: 'قرية الجرف الصخري', x: 210, y: 92, z: -80 }
-        ]
-      },
-      {
-        id: 'seed-10',
-        title: 'تجمع 4 مدن قديمة (Ancient Cities) متصلة',
-        seed: '-3344556677889900112',
-        edition: 'Both',
-        category: 'معالم ومغامرات',
-        biome: 'Deep Dark & Frozen Peaks',
-        score: 96,
-        desc: 'تحت سلسلة جبال متجمدة تمتد شبكة ضخمة من 4 مدن قديمة متقاربة مليئة بصناديق الـ Swift Sneak وتفاح النوتش المطور.',
-        landmarks: [
-          { name: 'المدينة القديمة الأولى', x: 220, y: -51, z: 180 },
-          { name: 'المدينة القديمة الثانية', x: 480, y: -51, z: 240 }
-        ]
-      },
-      {
-        id: 'seed-11',
-        title: 'قرية التايغا الثلجية مع برج اللصوص ومخيم الإيغلو',
-        seed: '6677889900112233445',
-        edition: 'Both',
-        category: 'معالم ومغامرات',
-        biome: 'Snowy Taiga & Ice Spikes',
-        score: 91,
-        desc: 'مشهد شتوي سينمائي يجمع بين قمم الجليد الحادة وقرية تايغا دافئة وكوخ ثلجي (Igloo) يحتوي على قبو سري.',
-        landmarks: [
-          { name: 'كوخ الإيغلو السري', x: 144, y: 68, z: -176 },
-          { name: 'غابة قمم الجليد', x: 310, y: 82, z: -290 }
-        ]
-      },
-      {
-        id: 'seed-12',
-        title: 'بداية الجبل البركاني وحفرة الدايموند المكشوفة',
-        seed: '9911882277336644550',
-        edition: 'Both',
-        category: 'سبيدرن وبداية قوية',
-        biome: 'Stony Peaks & Plains',
-        score: 95,
-        desc: 'فوهة بركانية عميقة تصل إلى طبقة الديب سليت مباشرة، تتيح لك جمع أول 12 حبة دايموند في أول 3 دقائق من اللعب.',
-        landmarks: [
-          { name: 'قاع الفوهة والدايموند', x: 42, y: -48, z: 38 },
-          { name: 'قرية السهول', x: -120, y: 70, z: -90 }
-        ]
-      },
-      {
-        id: 'seed-13',
-        title: 'واحة الصحراء ومعبدين متجاورين وبئر الكنز',
-        seed: '-1122334455667788991',
-        edition: 'Both',
-        category: 'معالم ومغامرات',
-        biome: 'Desert & Mangrove Swamp',
-        score: 92,
-        desc: 'صحراء ذهبية تتوسطها واحة خضراء وبجانبهما معبدان صحراويان وقرية كبيرة ومستنقع مانغروف قريب.',
-        landmarks: [
-          { name: 'المعبد الصحراوي الأول', x: 176, y: 65, z: 128 },
-          { name: 'قرية الواحة', x: 240, y: 67, z: 192 }
-        ]
-      },
-      {
-        id: 'seed-14',
-        title: 'خليج القراصنة: 3 سفن غارقة وكنوز مدفونة متلاصقة',
-        seed: '4455667788990011223',
-        edition: 'Java',
-        category: 'سبيدرن وبداية قوية',
-        biome: 'Beach & Lukewarm Ocean',
-        score: 93,
-        desc: 'شاطئ رملي رائع تتناثر عليه 3 سفن قراصنة شبه سليمة مع خرائط كنوز تقود إلى صناديق قلب البحر.',
-        landmarks: [
-          { name: 'السفينة الأولى على الشاطئ', x: 64, y: 63, z: 80 },
-          { name: 'صندوق الكنز المدفون', x: 105, y: 59, z: 121 }
-        ]
-      },
-      {
-        id: 'seed-15',
-        title: 'غابة البامبو ومعبد الأدغال المخفي',
-        seed: '-7788990011223344556',
-        edition: 'Both',
-        category: 'بناء وجماليات',
-        biome: 'Bamboo Jungle',
-        score: 90,
-        desc: 'غابة خيزران كثيفة تعيش فيها الباندا مع معبد أدغال قديم مغطى بالطحالب وشلالات تنحدر نحو نهر فيروزي.',
-        landmarks: [
-          { name: 'معبد الأدغال', x: 208, y: 74, z: -160 },
-          { name: 'وادي الباندا', x: 95, y: 78, z: -70 }
-        ]
-      },
-      {
-        id: 'seed-16',
-        title: 'الجزيرة المزدوجة: الكرز من جهة والثلج من الجهة الأخرى',
-        seed: '2026121202612120261',
-        edition: 'Both',
-        category: 'بناء وجماليات',
-        biome: 'Cherry Grove & Snowy Slopes',
-        score: 96,
-        desc: 'تباين بصري مذهل بين الوردي الدافئ لأشجار الكرز والأبيض الناصع للمنحدرات الثلجية في جزيرة واحدة متكاملة.',
-        landmarks: [
-          { name: 'الحد الفاصل بين البايومين', x: 50, y: 108, z: 40 },
-          { name: 'غرفة محاكمة سفلية', x: 112, y: -22, z: 96 }
-        ]
-      },
-      {
-        id: 'seed-17',
-        title: 'قلعة النذر وباستيون الكنوز فوق بركة الحمم مباشرة',
-        seed: '-5060708090102030405',
-        edition: 'Both',
-        category: 'سبيدرن وبداية قوية',
-        biome: 'Crimson Forest & Nether Wastes',
-        score: 97,
-        desc: 'عند دخول النذر من نقطة البداية، تجد نفسك في منتصف الطريق تماماً بين قلعة البليز وباستيون الذهب (Bastion Remnant).',
-        landmarks: [
-          { name: 'نقطة دخول النذر المثالية', x: 0, y: 65, z: 0 },
-          { name: 'الباستيون الذهبي (في النذر)', x: 85, y: 62, z: -70 }
-        ]
-      },
-      {
-        id: 'seed-18',
-        title: 'قرية النهر المتعرج والجسر الطبيعي العملاق',
-        seed: '1357924680135792468',
-        edition: 'Both',
-        category: 'بناء وجماليات',
-        biome: 'Sunflower Plains & River',
-        score: 91,
-        desc: 'قوس صخري طبيعي ضخم يعبر فوق نهر عريض بجانب حقل عباد الشمس وقرية مزدهرة، موقع مثالي لبناء مدينة عصور وسطى.',
-        landmarks: [
-          { name: 'القوس الصخري الطبيعي', x: 130, y: 95, z: 75 },
-          { name: 'قرية عباد الشمس', x: 190, y: 66, z: 120 }
-        ]
-      },
-      {
-        id: 'seed-19',
-        title: 'غرفة المحاكمة المزدوجة مع مفتاح Ominous Vault',
-        seed: '9876543210987654321',
-        edition: 'Both',
-        category: 'معالم ومغامرات',
-        biome: 'Forest & Trial Chambers',
-        score: 95,
-        desc: 'غرفتا محاكمة متلاصقتان تحت الأرض توفران فرصة مضاعفة للحصول على مطرقة الـ Mace والدروع النادرة.',
-        landmarks: [
-          { name: 'غرفة المحاكمة الرئيسية', x: 128, y: -26, z: -144 },
-          { name: 'برج اللصوص القريب', x: 256, y: 74, z: -208 }
-        ]
-      },
-      {
-        id: 'seed-20',
-        title: 'سيد السيرفرات (SMP Hub): كل البايومات في دائرة 600 بلوك',
-        seed: '7777777123456789012',
-        edition: 'Both',
-        category: 'تضاريس نادرة',
-        biome: 'All Major Biomes Cluster',
-        score: 98,
-        desc: 'السيد المثالي لسيرفرات الأصدقاء (SMP)؛ يجمع السهول، الصحراء، الكرز، الغابة، الجليد، المستنقع، والأدغال في نطاق قريب جداً.',
-        landmarks: [
-          { name: 'مركز السيرفر (Spawn Hub)', x: 0, y: 72, z: 0 },
-          { name: 'قرية التجارة المركزية', x: 112, y: 69, z: 96 },
-          { name: 'غابة الكرز الشرقية', x: 290, y: 102, z: 45 }
-        ]
+    // ==================== 1. 64-BIT SEED & PRNG ENGINE ====================
+    const MASK_64 = (1n << 64n) - 1n;
+    const MASK_48 = (1n << 48n) - 1n;
+
+    function parseSeedToBigInt(input) {
+      const raw = String(input ?? '').trim();
+      if (!raw) return 0n;
+      if (/^-?\d+$/.test(raw)) {
+        let val = BigInt(raw) & MASK_64;
+        if (val >= (1n << 63n)) val -= (1n << 64n);
+        return val;
       }
-    ];
-
-    // ==================== 2. BIOMES & COLORS ENGINE ====================
-    const OVERWORLD_BIOMES = [
-      { id: 'deep_ocean', name: 'محيط عميق (Deep Ocean)', color: '#142850', minY: 36, maxY: 48 },
-      { id: 'ocean', name: 'محيط (Ocean)', color: '#1d4ed8', minY: 45, maxY: 58 },
-      { id: 'beach', name: 'شاطئ رملي (Beach)', color: '#fde047', minY: 62, maxY: 66 },
-      { id: 'plains', name: 'سهول (Plains)', color: '#65a30d', minY: 64, maxY: 76 },
-      { id: 'forest', name: 'غابة (Forest)', color: '#15803d', minY: 66, maxY: 84 },
-      { id: 'birch', name: 'غابة البتولا (Birch Forest)', color: '#4ade80', minY: 66, maxY: 82 },
-      { id: 'dark_forest', name: 'غابة مظلمة (Dark Forest)', color: '#14532d', minY: 68, maxY: 86 },
-      { id: 'cherry', name: 'أزهار الكرز (Cherry Grove)', color: '#f472b6', minY: 95, maxY: 130 },
-      { id: 'desert', name: 'صحراء (Desert)', color: '#eab308', minY: 64, maxY: 78 },
-      { id: 'savanna', name: 'سافانا (Savanna)', color: '#a3e635', minY: 66, maxY: 92 },
-      { id: 'badlands', name: 'أراضي وعرة (Badlands)', color: '#ea580c', minY: 72, maxY: 115 },
-      { id: 'jungle', name: 'أدغال (Jungle)', color: '#059669', minY: 66, maxY: 95 },
-      { id: 'taiga', name: 'تايغا (Taiga)', color: '#0f766e', minY: 68, maxY: 90 },
-      { id: 'snowy', name: 'تندرا ثلجية (Snowy Plains)', color: '#e2e8f0', minY: 68, maxY: 98 },
-      { id: 'peaks', name: 'قمم جبلية (Jagged Peaks)', color: '#94a3b8', minY: 135, maxY: 215 },
-      { id: 'pale_garden', name: 'الحديقة الشاحبة (Pale Garden)', color: '#64748b', minY: 70, maxY: 88 },
-      { id: 'mushroom', name: 'جزيرة الفطر (Mushroom Fields)', color: '#a855f7', minY: 65, maxY: 80 }
-    ];
-
-    const NETHER_BIOMES = [
-      { id: 'nether_wastes', name: 'أراضي النذر (Nether Wastes)', color: '#7f1d1d', minY: 32, maxY: 90 },
-      { id: 'crimson', name: 'الغابة القرمزية (Crimson Forest)', color: '#dc2626', minY: 35, maxY: 95 },
-      { id: 'warped', name: 'الغابة المشوهة (Warped Forest)', color: '#0d9488', minY: 35, maxY: 95 },
-      { id: 'soul_sand', name: 'وادي رمال الأرواح (Soul Sand Valley)', color: '#475569', minY: 32, maxY: 85 },
-      { id: 'basalt', name: 'دلتا البازلت (Basalt Deltas)', color: '#1e293b', minY: 40, maxY: 105 }
-    ];
-
-    const END_BIOMES = [
-      { id: 'end_void', name: 'فراغ الإند (The End Void)', color: '#070510', minY: 0, maxY: 0 },
-      { id: 'end_highlands', name: 'مرتفعات الإند (End Highlands)', color: '#fef08a', minY: 55, maxY: 72 },
-      { id: 'end_midlands', name: 'أراضي الإند (End Midlands)', color: '#fde047', minY: 48, maxY: 62 }
-    ];
-
-    // ==================== 3. STATE MANAGEMENT ====================
-    let customSeeds = JSON.parse(localStorage.getItem('karina_custom_seeds') || '[]');
-    let favoriteIds = JSON.parse(localStorage.getItem('karina_fav_seeds') || '["seed-1","seed-2","seed-3"]');
-    let currentCategory = 'all';
-
-    // Map State
-    let mapState = {
-      seedStr: '-4539534291321985371',
-      seedHash: 0,
-      edition: 'Java',
-      dimension: 'overworld',
-      centerX: 0,
-      centerZ: 0,
-      scale: 0.45, // pixels per block
-      highlightedBiome: null,
-      hoveredX: 0,
-      hoveredZ: 0,
-      hoveredY: 72,
-      structures: [],
-      isDragging: false,
-      dragStartX: 0,
-      dragStartY: 0,
-      dragStartCenterX: 0,
-      dragStartCenterZ: 0
-    };
-
-    // ==================== 4. DETERMINISTIC SEED HASH & NOISE ====================
-    function hashStringSeed(str) {
-      let s = String(str).trim();
-      if (!s) s = '0';
-      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0; i < s.length; i++) {
-        let ch = s.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
+      // Java String.hashCode() equivalent
+      let h = 0;
+      for (let i = 0; i < raw.length; i++) {
+        h = (Math.imul(31, h) + raw.charCodeAt(i)) | 0;
       }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return (4294967296 * (2097151 & h2) + (h1 >>> 0));
+      return BigInt(h);
     }
 
-    function valueNoise2D(x, z, seed) {
+    function splitMix64(x) {
+      let z = (x + 0x9e3779b97f4a7c15n) & MASK_64;
+      z = ((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n) & MASK_64;
+      z = ((z ^ (z >> 27n)) * 0x94d049bb133111ebn) & MASK_64;
+      return z ^ (z >> 31n);
+    }
+
+    function rotl64(x, k) {
+      return ((x << k) | (x >> (64n - k))) & MASK_64;
+    }
+
+    // Xoroshiro128++ 64-bit generator
+    function createXoroshiro128(seedBig) {
+      let s0 = splitMix64(seedBig);
+      let s1 = splitMix64(s0);
+      return {
+        nextLong() {
+          const result = (rotl64((s0 + s1) & MASK_64, 17n) + s0) & MASK_64;
+          s1 ^= s0;
+          s0 = (rotl64(s0, 49n) ^ s1 ^ ((s1 << 21n) & MASK_64)) & MASK_64;
+          s1 = rotl64(s1, 28n);
+          return result;
+        },
+        nextFloat() {
+          return Number(this.nextLong() >> 40n) / 16777216.0;
+        }
+      };
+    }
+
+    // Authentic 64-bit Slime Chunk check: ((seed + x*x*0x4c1906 + x*0x5ac0db + z*z*0x4307a7n + z*0x5f24f) ^ 0x3ad8025fn) Java LCG nextInt(10) === 0
+    function isRealSlimeChunk64(chunkX, chunkZ, seedBig) {
+      const cx = BigInt(chunkX);
+      const cz = BigInt(chunkZ);
+      const term = (
+        seedBig +
+        cx * cx * 0x4c1906n +
+        cx * 0x5ac0dbn +
+        cz * cz * 0x4307a7n +
+        cz * 0x5f24fn
+      ) & MASK_64;
+      let state = ((term ^ 0x3ad8025fn) ^ 0x5deece66dn) & MASK_48;
+      state = (state * 0x5deece66dn + 0xbn) & MASK_48;
+      const bits = Number(state >> 17n);
+      return (bits % 10) === 0;
+    }
+
+    // Deterministic 2D Gradient / Value Noise driven by 64-bit seed
+    function seedHash2D(ix, iz, seedBig, saltBig) {
+      const x = BigInt(ix);
+      const z = BigInt(iz);
+      let h = (seedBig ^ saltBig ^ (x * 0xd6e8feb86659fd93n) ^ (z * 0xa5a3564e27f8862dn)) & MASK_64;
+      h = splitMix64(h);
+      return Number(h & 0xffffffffn) / 4294967296.0;
+    }
+
+    function noise2D(x, z, seedBig, saltBig) {
       const xi = Math.floor(x);
       const zi = Math.floor(z);
       const xf = x - xi;
@@ -830,126 +340,851 @@
       const u = xf * xf * (3 - 2 * xf);
       const v = zf * zf * (3 - 2 * zf);
 
-      const hash = (ix, iz) => {
-        let n = Math.imul(ix, 374761393) + Math.imul(iz, 668265263) + Math.imul(seed, 1442695041);
-        n = (n ^ (n >>> 13)) >>> 0;
-        n = Math.imul(n, 1274126177) >>> 0;
-        return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-      };
+      const n00 = seedHash2D(xi, zi, seedBig, saltBig);
+      const n10 = seedHash2D(xi + 1, zi, seedBig, saltBig);
+      const n01 = seedHash2D(xi, zi + 1, seedBig, saltBig);
+      const n11 = seedHash2D(xi + 1, zi + 1, seedBig, saltBig);
 
-      const a = hash(xi, zi);
-      const b = hash(xi + 1, zi);
-      const c = hash(xi, zi + 1);
-      const d = hash(xi + 1, zi + 1);
-
-      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+      const nx0 = n00 + (n10 - n00) * u;
+      const nx1 = n01 + (n11 - n01) * u;
+      return nx0 + (nx1 - nx0) * v;
     }
 
-    function fbm(x, z, seed) {
-      let val = 0, amp = 0.5, freq = 1;
-      for (let i = 0; i < 3; i++) {
-        val += amp * valueNoise2D(x * freq, z * freq, seed + i * 97);
-        freq *= 2.05;
+    function fbm2D(x, z, seedBig, saltBig, octaves = 4) {
+      let sum = 0;
+      let amp = 0.5;
+      let freq = 1.0;
+      let norm = 0;
+      for (let i = 0; i < octaves; i++) {
+        sum += amp * noise2D(x * freq, z * freq, seedBig, saltBig + BigInt(i * 7919));
+        norm += amp;
         amp *= 0.5;
+        freq *= 2.02;
       }
-      return val;
+      return sum / norm;
     }
 
-    function isSlimeChunk(chunkX, chunkZ, seedNum) {
-      // Authentic-feeling deterministic slime chunk check (~10% chunks)
-      let n = Math.imul(chunkX, 0x1f1f1f1f) ^ Math.imul(chunkZ, 0x5bd1e995) ^ (seedNum & 0xffffffff);
-      n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d);
-      n = Math.imul(n ^ (n >>> 12), 0x297a2d39);
-      n = (n ^ (n >>> 15)) >>> 0;
-      return (n % 10) === 0;
+    // ==================== 2. BIOMES & TERRAIN MODEL ====================
+    const BIOMES = [
+      { id: 'deep_ocean', name: 'محيط عميق', color: '#132a54', water: true },
+      { id: 'ocean', name: 'محيط', color: '#1d4ed8', water: true },
+      { id: 'river', name: 'نهر', color: '#2563eb', water: true },
+      { id: 'beach', name: 'شاطئ', color: '#eab308', water: false },
+      { id: 'plains', name: 'سهول', color: '#65a30d', water: false },
+      { id: 'forest', name: 'غابة', color: '#166534', water: false },
+      { id: 'birch', name: 'غابة البتولا', color: '#4ade80', water: false },
+      { id: 'dark_forest', name: 'غابة مظلمة', color: '#14532d', water: false },
+      { id: 'cherry', name: 'أزهار الكرز', color: '#f472b6', water: false },
+      { id: 'taiga', name: 'تايغا', color: '#0f766e', water: false },
+      { id: 'snowy', name: 'تندرا ثلجية', color: '#e2e8f0', water: false },
+      { id: 'peaks', name: 'قمم جبلية', color: '#94a3b8', water: false },
+      { id: 'desert', name: 'صحراء', color: '#ca8a04', water: false },
+      { id: 'savanna', name: 'سافانا', color: '#a3e635', water: false },
+      { id: 'badlands', name: 'أراضي وعرة', color: '#ea580c', water: false },
+      { id: 'jungle', name: 'أدغال', color: '#059669', water: false },
+      { id: 'mushroom', name: 'جزيرة الفطر', color: '#a855f7', water: false }
+    ];
+
+    const BIOME_MAP = Object.fromEntries(BIOMES.map(b => [b.id, b]));
+
+    function getEffectiveSeed(seedBig, edition) {
+      return edition === 'Bedrock' ? ((seedBig ^ 0x424544524f434bn) & MASK_64) : seedBig;
     }
 
-    function getBiomeAt(bx, bz, seedHash, dimension, edition) {
-      const edOffset = edition === 'Bedrock' ? 4096 : 0;
-      const s = seedHash + edOffset;
+    function sampleTerrain(bx, bz, seedBig, edition) {
+      const s = getEffectiveSeed(seedBig, edition);
+      const cont = fbm2D(bx / 520, bz / 520, s, 0x101n, 4);
+      const temp = fbm2D(bx / 380 + 17.3, bz / 380 - 29.1, s, 0x202n, 3);
+      const humid = fbm2D(bx / 340 - 41.7, bz / 340 + 13.8, s, 0x303n, 3);
+      const riverRaw = fbm2D(bx / 260 + 9.4, bz / 260 + 63.2, s, 0x404n, 3);
+      const riverDist = Math.abs(riverRaw - 0.5);
 
-      if (dimension === 'nether') {
-        const t = fbm(bx / 220, bz / 220, s + 11);
-        const h = fbm(bx / 180 + 50, bz / 180 - 30, s + 29);
-        if (t < 0.34) return NETHER_BIOMES[0]; // Nether Wastes
-        if (t < 0.52) return h > 0.5 ? NETHER_BIOMES[1] : NETHER_BIOMES[2];
-        if (t < 0.72) return NETHER_BIOMES[3];
-        return NETHER_BIOMES[4];
+      let biomeId = 'plains';
+      let height = 64 + (cont - 0.5) * 68;
+
+      if (cont < 0.29) {
+        biomeId = 'deep_ocean';
+        height = 38 + (cont / 0.29) * 12;
+      } else if (cont < 0.37) {
+        if (temp > 0.77 && humid < 0.30) {
+          biomeId = 'mushroom';
+          height = 66 + (cont - 0.37) * 20;
+        } else {
+          biomeId = 'ocean';
+          height = 50 + ((cont - 0.29) / 0.08) * 12;
+        }
+      } else if (riverDist < 0.022 && cont > 0.38 && cont < 0.74) {
+        biomeId = 'river';
+        height = 59;
+      } else if (cont < 0.405) {
+        biomeId = 'beach';
+        height = 63 + (cont - 0.37) * 30;
+      } else if (cont > 0.76) {
+        biomeId = 'peaks';
+        height = 128 + ((cont - 0.76) / 0.24) * 85;
+      } else if (temp < 0.30) {
+        biomeId = humid > 0.52 ? 'taiga' : 'snowy';
+        height = 68 + (cont - 0.4) * 55;
+      } else if (temp > 0.70) {
+        if (humid < 0.32) biomeId = 'desert';
+        else if (humid < 0.48) biomeId = 'badlands';
+        else if (humid < 0.68) biomeId = 'savanna';
+        else biomeId = 'jungle';
+        height = 66 + (cont - 0.4) * 62;
+      } else {
+        if (humid > 0.75) biomeId = 'cherry';
+        else if (humid > 0.52) biomeId = 'dark_forest';
+        else if (humid > 0.40) biomeId = 'forest';
+        else if (humid > 0.32) biomeId = 'birch';
+        else biomeId = 'plains';
+        height = 65 + (cont - 0.4) * 45;
       }
 
-      if (dimension === 'end') {
-        const dist = Math.hypot(bx, bz);
-        if (dist < 140) return END_BIOMES[1]; // Main End Island
-        if (dist < 1000) return END_BIOMES[0]; // Void gap
-        const islandNoise = fbm(bx / 160, bz / 160, s + 77);
-        if (islandNoise > 0.62) return END_BIOMES[1];
-        if (islandNoise > 0.53) return END_BIOMES[2];
-        return END_BIOMES[0];
-      }
-
-      // Overworld
-      const cont = fbm(bx / 480, bz / 480, s + 3);
-      const temp = fbm(bx / 360 + 100, bz / 360 - 100, s + 17);
-      const humid = fbm(bx / 320 - 60, bz / 320 + 80, s + 43);
-
-      if (cont < 0.28) return OVERWORLD_BIOMES[0]; // Deep Ocean
-      if (cont < 0.36) {
-        if (temp > 0.76 && humid < 0.32) return OVERWORLD_BIOMES[16]; // Mushroom Island
-        return OVERWORLD_BIOMES[1]; // Ocean
-      }
-      if (cont < 0.39) return OVERWORLD_BIOMES[2]; // Beach
-      if (cont > 0.78) return OVERWORLD_BIOMES[14]; // Jagged Peaks
-
-      if (temp < 0.30) {
-        return humid > 0.52 ? OVERWORLD_BIOMES[12] : OVERWORLD_BIOMES[13]; // Taiga / Snowy
-      }
-      if (temp > 0.70) {
-        if (humid < 0.32) return OVERWORLD_BIOMES[8]; // Desert
-        if (humid < 0.48) return OVERWORLD_BIOMES[10]; // Badlands
-        if (humid < 0.68) return OVERWORLD_BIOMES[9]; // Savanna
-        return OVERWORLD_BIOMES[11]; // Jungle
-      }
-
-      // Temperate zone
-      if (humid > 0.74) return OVERWORLD_BIOMES[7]; // Cherry Grove
-      if (humid > 0.62) return OVERWORLD_BIOMES[15]; // Pale Garden
-      if (humid > 0.50) return OVERWORLD_BIOMES[6]; // Dark Forest
-      if (humid > 0.38) return OVERWORLD_BIOMES[4]; // Forest
-      if (humid > 0.30) return OVERWORLD_BIOMES[5]; // Birch
-      return OVERWORLD_BIOMES[3]; // Plains
+      return { biome: BIOME_MAP[biomeId], height: Math.round(height), cont, temp, humid };
     }
 
-    function generateStructuresForArea(minX, maxX, minZ, maxZ) {
-      const structures = [];
-      const dim = mapState.dimension;
-      const s = mapState.seedHash + (mapState.edition === 'Bedrock' ? 999 : 0);
-      const gridStep = dim === 'overworld' ? 320 : 280;
+    function computeSpawnPoint(seedBig, edition) {
+      const s = getEffectiveSeed(seedBig, edition);
+      // Search near origin for land above sea level
+      for (let r = 0; r <= 256; r += 16) {
+        for (let a = 0; a < 8; a++) {
+          const ang = (a * Math.PI) / 4;
+          const x = Math.round(Math.cos(ang) * r);
+          const z = Math.round(Math.sin(ang) * r);
+          const t = sampleTerrain(x, z, seedBig, edition);
+          if (!t.biome.water && t.height >= 63) {
+            return { x, y: t.height + 1, z };
+          }
+        }
+      }
+      const fallback = sampleTerrain(0, 0, seedBig, edition);
+      return { x: 0, y: Math.max(65, fallback.height + 1), z: 0 };
+    }
 
-      const gxStart = Math.floor(minX / gridStep) - 1;
-      const gxEnd = Math.floor(maxX / gridStep) + 1;
-      const gzStart = Math.floor(minZ / gridStep) - 1;
-      const gzEnd = Math.floor(maxZ / gridStep) + 1;
+    function getStructuresInRange(minX, maxX, minZ, maxZ, seedBig, edition) {
+      const s = getEffectiveSeed(seedBig, edition);
+      const cell = 320;
+      const list = [];
+      const gx0 = Math.floor(minX / cell) - 1;
+      const gx1 = Math.floor(maxX / cell) + 1;
+      const gz0 = Math.floor(minZ / cell) - 1;
+      const gz1 = Math.floor(maxZ / cell) + 1;
 
-      for (let gx = gxStart; gx <= gxEnd; gx++) {
-        for (let gz = gzStart; gz <= gzEnd; gz++) {
-          const r1 = valueNoise2D(gx * 1.7, gz * 2.3, s + 501);
-          const r2 = valueNoise2D(gx * 2.9, gz * 1.3, s + 809);
-          const wx = Math.round(gx * gridStep + (r1 - 0.5) * gridStep * 0.7);
-          const wz = Math.round(gz * gridStep + (r2 - 0.5) * gridStep * 0.7);
-          const biome = getBiomeAt(wx, wz, mapState.seedHash, dim, mapState.edition);
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gz = gz0; gz <= gz1; gz++) {
+          const rng = createXoroshiro128((s ^ (BigInt(gx) * 0x9e3779b9n) ^ (BigInt(gz) * 0x85ebca6bn)) & MASK_64);
+          const ox = Math.round((rng.nextFloat() - 0.5) * cell * 0.72);
+          const oz = Math.round((rng.nextFloat() - 0.5) * cell * 0.72);
+          const wx = gx * cell + ox;
+          const wz = gz * cell + oz;
+          const pick = rng.nextFloat();
+          const t = sampleTerrain(wx, wz, seedBig, edition);
 
-          if (dim === 'overworld') {
-            if (biome.id === 'ocean' || biome.id === 'deep_ocean') {
-              if (r1 > 0.72) structures.push({ type: 'monument', icon: '🔱', name: 'معبد المحيط (Ocean Monument)', x: wx, y: 56, z: wz });
-              else if (r2 > 0.65) structures.push({ type: 'shipwreck', icon: '⛵', name: 'حطام سفينة (Shipwreck)', x: wx, y: 58, z: wz });
-            } else if (biome.id === 'peaks' || biome.id === 'snowy') {
-              if (r1 > 0.55) structures.push({ type: 'ancient', icon: '🏛️', name: 'مدينة قديمة (Ancient City)', x: wx, y: -51, z: wz });
-            } else {
-              if (r1 < 0.34) structures.push({ type: 'village', icon: '🏘️', name: 'قرية (Village)', x: wx, y: 70, z: wz });
-              else if (r1 < 0.54) structures.push({ type: 'trial', icon: '銅', name: 'غرفة محاكمة (Trial Chamber)', x: wx, y: -24, z: wz });
-              else if (r1 < 0.70) structures.push({ type: 'portal', icon: '🟣', name: 'بوابة محطمة (Ruined Portal)', x: wx, y: 68, z: wz });
-              else if (r1 < 0.82) structures.push({ type: 'outpost', icon: '🏹', name: 'برج اللصوص (Pillager Outpost)', x: wx, y: 76, z: wz });
+          if (t.biome.id === 'ocean' || t.biome.id === 'deep_ocean') {
+            if (pick > 0.72) list.push({ type: 'monument', label: 'معبد المحيط', x: wx, y: 56, z: wz });
+          } else if (t.biome.id === 'peaks' || t.biome.id === 'snowy') {
+            if (pick > 0.52) list.push({ type: 'ancient', label: 'مدينة قديمة', x: wx, y: -51, z: wz });
+            else if (pick > 0.25) list.push({ type: 'village', label: 'قرية ثلجية', x: wx, y: t.height, z: wz });
+          } else {
+            if (pick < 0.34) list.push({ type: 'village', label: 'قرية', x: wx, y: t.height, z: wz });
+            else if (pick < 0.54) list.push({ type: 'trial', label: 'غرفة محاكمة', x: wx, y: -24, z: wz });
+            else if (pick < 0.72) list.push({ type: 'portal', label: 'بوابة محطمة', x: wx, y: t.height, z: wz });
+            else if (pick < 0.85) list.push({ type: 'outpost', label: 'برج اللصوص', x: wx, y: t.height, z: wz });
+          }
+        }
+      }
+      return list;
+    }
+
+    // ==================== 3. CURATED SEEDS & STATE ====================
+    const CURATED_SEEDS = [
+      { title: 'وادي الكرز والقمم 1.21', seed: '-4539534291321985371', edition: 'Java' },
+      { title: 'بداية غرفة المحاكمة', seed: '7092837461529384712', edition: 'Java' },
+      { title: 'سبيدرن سريع', seed: '3847592019283746510', edition: 'Java' },
+      { title: 'جزيرة الفطر الآمنة', seed: '-9081726354453627189', edition: 'Bedrock' },
+      { title: '4 مدن قديمة متقاربة', seed: '-3344556677889900112', edition: 'Java' }
+    ];
+
+    const state = {
+      seedStr: '2299600797755994639',
+      seedBig: parseSeedToBigInt('2299600797755994639'),
+      edition: 'Java',
+      spawn: { x: 0, y: 70, z: 0 },
+      centerX: 0,
+      centerZ: 0,
+      scale: 0.35, // pixels per block
+      highlightedBiome: null,
+      hoverX: 0,
+      hoverY: 64,
+      hoverZ: 0,
+      selectedPoint: null,
+      visibleStructures: [],
+      pins: JSON.parse(localStorage.getItem('karina_atlas_pins') || '[]'),
+      dragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartCamX: 0,
+      dragStartCamZ: 0
+    };
+
+    // ==================== 4. 3D HILLSHADING & VECTOR RENDERER ====================
+    const canvas = document.getElementById('atlasCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function resizeAtlas() {
+      const rect = document.getElementById('mapViewport').getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawAtlas();
+    }
+
+    function drawAtlas() {
+      const rect = document.getElementById('mapViewport').getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (!w || !h) return;
+
+      const scale = state.scale;
+      const step = scale < 0.2 ? 6 : scale < 0.55 ? 4 : 2;
+      const halfW = (w / 2) / scale;
+      const halfH = (h / 2) / scale;
+      const minX = state.centerX - halfW;
+      const maxX = state.centerX + halfW;
+      const minZ = state.centerZ - halfH;
+      const maxZ = state.centerZ + halfH;
+
+      ctx.fillStyle = '#040407';
+      ctx.fillRect(0, 0, w, h);
+
+      // 1. Terrain with 3D Hillshading & Biome Detail
+      for (let py = 0; py < h; py += step) {
+        const bz = minZ + py / scale;
+        for (let px = 0; px < w; px += step) {
+          const bx = minX + px / scale;
+          const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
+          const tNorth = sampleTerrain(bx, bz - Math.max(4, step / scale), state.seedBig, state.edition);
+          const tWest = sampleTerrain(bx - Math.max(4, step / scale), bz, state.seedBig, state.edition);
+
+          // Directional slope lighting from NW (-X, -Z)
+          const slope = ((tWest.height - t.height) + (tNorth.height - t.height)) * 0.045;
+          const shade = Math.max(-0.35, Math.min(0.35, slope));
+
+          const dimmed = state.highlightedBiome && t.biome.id !== state.highlightedBiome;
+          let [r, g, b] = hexToRgb(t.biome.color);
+
+          if (dimmed) {
+            r = Math.round(r * 0.22 + 10);
+            g = Math.round(g * 0.22 + 10);
+            b = Math.round(b * 0.22 + 18);
+          } else {
+            // Subtle organic texture variation
+            const tex = (noise2D(bx / 14, bz / 14, state.seedBig, 0x777n) - 0.5) * 18;
+            // Water depth darkening
+            const depthFactor = t.biome.water ? Math.max(0.55, Math.min(1.0, t.height / 62)) : 1.0;
+            r = Math.max(0, Math.min(255, Math.round((r * depthFactor + tex) * (1 + shade))));
+            g = Math.max(0, Math.min(255, Math.round((g * depthFactor + tex) * (1 + shade))));
+            b = Math.max(0, Math.min(255, Math.round((b * depthFactor + tex) * (1 + shade))));
+          }
+
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(px, py, step + 0.6, step + 0.6);
+        }
+      }
+
+      // 2. Slime Chunks (64-bit)
+      if (document.getElementById('optSlime')?.checked) {
+        const cx0 = Math.floor(minX / 16);
+        const cx1 = Math.ceil(maxX / 16);
+        const cz0 = Math.floor(minZ / 16);
+        const cz1 = Math.ceil(maxZ / 16);
+        ctx.fillStyle = 'rgba(132, 204, 22, 0.36)';
+        for (let cx = cx0; cx <= cx1; cx++) {
+          for (let cz = cz0; cz <= cz1; cz++) {
+            if (isRealSlimeChunk64(cx, cz, state.seedBig)) {
+              const sx = (cx * 16 - minX) * scale;
+              const sz = (cz * 16 - minZ) * scale;
+              ctx.fillRect(sx, sz, 16 * scale, 16 * scale);
             }
-          } else if (dim === 'nether') {
-            if (r1 < 0.45) structures.push({ type: 'fortress', icon: '🏰', name: 'قلعة النذر (Nether Fortress)', x: wx, y: 64, z: wz });
-            els
+          }
+        }
+      }
+
+      // 3. 16x16 Chunk Grid
+      if (document.getElementById('optGrid')?.checked && scale >= 0.22) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const startX = Math.floor(minX / 16) * 16;
+        const startZ = Math.floor(minZ / 16) * 16;
+        for (let bx = startX; bx <= maxX; bx += 16) {
+          const sx = (bx - minX) * scale;
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+        }
+        for (let bz = startZ; bz <= maxZ; bz += 16) {
+          const sz = (bz - minZ) * scale;
+          ctx.moveTo(0, sz);
+          ctx.lineTo(w, sz);
+        }
+        ctx.stroke();
+      }
+
+      // 4. Coordinate Ruler Marks on Left & Top Edges
+      drawRulers(w, h, minX, maxX, minZ, maxZ, scale);
+
+      // 5. Structures Vector Icons
+      state.visibleStructures = [];
+      if (document.getElementById('optStructures')?.checked) {
+        const rawStructs = getStructuresInRange(minX, maxX, minZ, maxZ, state.seedBig, state.edition);
+        for (const st of rawStructs) {
+          const sx = (st.x - minX) * scale;
+          const sz = (st.z - minZ) * scale;
+          if (sx < -24 || sx > w + 24 || sz < -24 || sz > h + 24) continue;
+          const item = { ...st, sx, sz };
+          state.visibleStructures.push(item);
+          drawStructureMarker(ctx, sx, sz, st.type);
+        }
+      }
+
+      // 6. Saved Pins Markers
+      for (const pin of state.pins) {
+        if (pin.seed !== state.seedStr) continue;
+        const px = (pin.x - minX) * scale;
+        const pz = (pin.z - minZ) * scale;
+        if (px < -20 || px > w + 20 || pz < -20 || pz > h + 20) continue;
+        drawPinMarker(ctx, px, pz, pin.name);
+      }
+
+      // 7. Spawn Compass Marker
+      const spX = (state.spawn.x - minX) * scale;
+      const spZ = (state.spawn.z - minZ) * scale;
+      drawSpawnCompass(ctx, spX, spZ);
+
+      // 8. Selection Reticle
+      if (state.selectedPoint) {
+        const selX = (state.selectedPoint.x - minX) * scale;
+        const selZ = (state.selectedPoint.z - minZ) * scale;
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(selX, selZ, 15, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function drawRulers(w, h, minX, maxX, minZ, maxZ, scale) {
+      const stepBlocks = scale > 1.2 ? 100 : scale > 0.4 ? 250 : scale > 0.15 ? 500 : 1000;
+      ctx.fillStyle = 'rgba(5, 5, 8, 0.72)';
+      ctx.fillRect(0, 0, w, 18);
+      ctx.fillRect(0, 0, 46, h);
+
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const firstX = Math.ceil(minX / stepBlocks) * stepBlocks;
+      for (let bx = firstX; bx <= maxX; bx += stepBlocks) {
+        const sx = (bx - minX) * scale;
+        if (sx > 50 && sx < w - 10) {
+          ctx.fillText(String(bx), sx, 9);
+        }
+      }
+
+      ctx.textAlign = 'right';
+      const firstZ = Math.ceil(minZ / stepBlocks) * stepBlocks;
+      for (let bz = firstZ; bz <= maxZ; bz += stepBlocks) {
+        const sz = (bz - minZ) * scale;
+        if (sz > 24 && sz < h - 10) {
+          ctx.fillText(String(bz), 42, sz);
+        }
+      }
+    }
+
+    function drawSpawnCompass(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#090910';
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
+
+      // Compass needle
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(4, 0);
+      ctx.lineTo(-4, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(0, 8);
+      ctx.lineTo(4, 0);
+      ctx.lineTo(-4, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStructureMarker(ctx, x, y, type) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = 'rgba(10, 10, 18, 0.88)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (type === 'village') {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(3.5, 0);
+        ctx.lineTo(3.5, 4.5);
+        ctx.lineTo(-3.5, 4.5);
+        ctx.lineTo(-3.5, 0);
+        ctx.lineTo(-5, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'trial') {
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(-4, -4, 8, 8);
+      } else if (type === 'ancient') {
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.moveTo(0, -5.5);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(0, 5.5);
+        ctx.lineTo(-5, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'portal') {
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.strokeStyle = '#e879f9';
+        ctx.strokeRect(-3.5, -4.5, 7, 9);
+      } else if (type === 'outpost') {
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = '#f87171';
+        ctx.fillRect(-1.5, -5, 3, 10);
+        ctx.fillRect(-4.5, -2, 9, 2.5);
+      } else {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawPinMarker(ctx, x, y, name) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.lineTo(-6, -8);
+      ctx.arc(0, -8, 6, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#090910';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (name) {
+        ctx.font = '700 10px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(name, 0, 13);
+      }
+      ctx.restore();
+    }
+
+    // ==================== 5. CONTROLS & INTERACTIONS ====================
+    function applySeedChange() {
+      state.seedStr = document.getElementById('seedInput').value.trim() || '0';
+      state.seedBig = parseSeedToBigInt(state.seedStr);
+      state.edition = document.getElementById('editionSelect').value;
+      state.spawn = computeSpawnPoint(state.seedBig, state.edition);
+      state.centerX = state.spawn.x;
+      state.centerZ = state.spawn.z;
+      closeInspectCard();
+      drawAtlas();
+      renderPins();
+    }
+
+    function goToSeedInput() {
+      applySeedChange();
+      showToast(`تم تحميل السيد: ${state.seedStr}`);
+    }
+
+    function randomSeed() {
+      const hi = BigInt(Math.floor(Math.random() * 0xffffffff));
+      const lo = BigInt(Math.floor(Math.random() * 0xffffffff));
+      let val = ((hi << 32n) | lo) & MASK_64;
+      if (val >= (1n << 63n)) val -= (1n << 64n);
+      const str = val.toString();
+      document.getElementById('seedInput').value = str;
+      applySeedChange();
+      showToast('تم توليد سيد 64-بت جديد');
+    }
+
+    function goToSpawn() {
+      state.centerX = state.spawn.x;
+      state.centerZ = state.spawn.z;
+      drawAtlas();
+      showToast(`السباون: X ${state.spawn.x}, Y ${state.spawn.y}, Z ${state.spawn.z}`);
+    }
+
+    function resetCamera() {
+      state.scale = 0.35;
+      state.centerX = state.spawn.x;
+      state.centerZ = state.spawn.z;
+      drawAtlas();
+    }
+
+    function zoomAtCenter(factor) {
+      state.scale = Math.max(0.08, Math.min(4.5, state.scale * factor));
+      drawAtlas();
+    }
+
+    function quickJump() {
+      const x = parseFloat(document.getElementById('quickX').value);
+      const z = parseFloat(document.getElementById('quickZ').value);
+      if (Number.isNaN(x) || Number.isNaN(z)) {
+        showToast('أدخل إحداثيات X و Z صحيحة');
+        return;
+      }
+      state.centerX = Math.round(x);
+      state.centerZ = Math.round(z);
+      toggleMenuDrawer();
+      drawAtlas();
+      showToast(`انتقل إلى X: ${state.centerX}, Z: ${state.centerZ}`);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      // Check structure click first
+      const hit = state.visibleStructures.find(st => Math.hypot(st.sx - px, st.sz - py) <= 15);
+      if (hit) {
+        selectWorldPoint(hit.x, hit.y, hit.z, hit.label);
+        return;
+      }
+
+      state.dragging = true;
+      state.dragStartX = e.clientX;
+      state.dragStartY = e.clientY;
+      state.dragStartCamX = state.centerX;
+      state.dragStartCamZ = state.centerZ;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      if (state.dragging) {
+        const dx = (e.clientX - state.dragStartX) / state.scale;
+        const dy = (e.clientY - state.dragStartY) / state.scale;
+        state.centerX = state.dragStartCamX - dx;
+        state.centerZ = state.dragStartCamZ - dy;
+        drawAtlas();
+      }
+
+      const bx = Math.round(state.centerX + (px - rect.width / 2) / state.scale);
+      const bz = Math.round(state.centerZ + (py - rect.height / 2) / state.scale);
+      const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
+
+      state.hoverX = bx;
+      state.hoverY = t.height;
+      state.hoverZ = bz;
+
+      document.getElementById('liveBiomeName').textContent = t.biome.name;
+      document.getElementById('liveCoords').textContent = `X: ${bx} · Z: ${bz}`;
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (!state.dragging) return;
+      const moved = Math.hypot(e.clientX - state.dragStartX, e.clientY - state.dragStartY);
+      state.dragging = false;
+      if (moved < 5) {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const bx = Math.round(state.centerX + (px - rect.width / 2) / state.scale);
+        const bz = Math.round(state.centerZ + (py - rect.height / 2) / state.scale);
+        const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
+        selectWorldPoint(bx, t.height, bz, t.biome.name);
+      }
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomAtCenter(e.deltaY < 0 ? 1.22 : 0.82);
+    }, { passive: false });
+
+    function selectWorldPoint(x, y, z, title) {
+      state.selectedPoint = { x, y, z, title };
+      drawAtlas();
+
+      const dist = Math.round(Math.hypot(x - state.spawn.x, z - state.spawn.z));
+      document.getElementById('inspectTitle').textContent = title;
+      document.getElementById('inspectSub').textContent = `X: ${x}, Y: ${y}, Z: ${z}`;
+      document.getElementById('inspectMeta').textContent = `المسافة من السباون: ${dist} بلوك`;
+      document.getElementById('inspectCopyBtn').onclick = () => copyText(`/tp @s ${x} ${y} ${z}`, 'تم نسخ أمر /tp');
+      document.getElementById('inspectSavePinBtn').onclick = () => savePin(title, x, y, z);
+      document.getElementById('inspectCard').classList.remove('hidden');
+    }
+
+    function closeInspectCard() {
+      state.selectedPoint = null;
+      document.getElementById('inspectCard').classList.add('hidden');
+      drawAtlas();
+    }
+
+    function copyLiveTp() {
+      copyText(`/tp @s ${state.hoverX} ${state.hoverY} ${state.hoverZ}`, 'تم نسخ /tp للموقع الحالي');
+    }
+
+    // ==================== 6. BOTTOM SHEET PANELS ====================
+    let activeSheet = null;
+
+    function openSheet(panelName) {
+      const sheet = document.getElementById('toolSheet');
+      if (activeSheet === panelName && !sheet.classList.contains('hidden')) {
+        closeToolSheet();
+        return;
+      }
+      activeSheet = panelName;
+      sheet.classList.remove('hidden');
+
+      const titles = {
+        biomes: 'المناطق الأحيائية (Biomes)',
+        finder: 'الباحث عن المعالم (Finder)',
+        settings: 'إعدادات الخريطة',
+        pins: 'العلامات والسيدات المختارة'
+      };
+      document.getElementById('sheetTitle').textContent = titles[panelName] || 'الأداة';
+
+      document.querySelectorAll('.sheet-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${panelName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('bg-purple-600/25', 'text-cyan-300');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.getElementById(`nav-${panelName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-300');
+        activeBtn.classList.add('bg-purple-600/25', 'text-cyan-300');
+      }
+
+      if (panelName === 'biomes') renderBiomeButtons();
+      if (panelName === 'pins') {
+        renderPins();
+        renderCuratedSeeds();
+      }
+    }
+
+    function closeToolSheet() {
+      activeSheet = null;
+      document.getElementById('toolSheet').classList.add('hidden');
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('bg-purple-600/25', 'text-cyan-300');
+        btn.classList.add('text-slate-300');
+      });
+    }
+
+    function toggleMenuDrawer() {
+      document.getElementById('menuDrawer').classList.toggle('hidden');
+    }
+
+    function renderBiomeButtons() {
+      const grid = document.getElementById('biomeGrid');
+      grid.innerHTML = BIOMES.map(b => {
+        const active = state.highlightedBiome === b.id;
+        return `
+          <button onclick="setHighlightedBiome('${b.id}')"
+            class="flex items-center gap-2 p-2 rounded-xl border text-right transition ${active ? 'border-cyan-400 bg-cyan-500/20 text-white font-bold' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}">
+            <span class="w-3.5 h-3.5 rounded-sm shrink-0 border border-white/20" style="background:${b.color}"></span>
+            <span class="truncate">${b.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setHighlightedBiome(biomeId) {
+      state.highlightedBiome = state.highlightedBiome === biomeId ? null : biomeId;
+      renderBiomeButtons();
+      drawAtlas();
+    }
+
+    function findNearest(type) {
+      const radius = 3200;
+      const candidates = getStructuresInRange(
+        state.centerX - radius,
+        state.centerX + radius,
+        state.centerZ - radius,
+        state.centerZ + radius,
+        state.seedBig,
+        state.edition
+      ).filter(s => s.type === type);
+
+      if (!candidates.length) {
+        document.getElementById('finderResult').textContent = 'لم يتم العثور على هذا المعلم ضمن 3200 بلوك.';
+        return;
+      }
+
+      candidates.sort((a, b) => Math.hypot(a.x - state.centerX, a.z - state.centerZ) - Math.hypot(b.x - state.centerX, b.z - state.centerZ));
+      const best = candidates[0];
+      const dist = Math.round(Math.hypot(best.x - state.centerX, best.z - state.centerZ));
+      state.centerX = best.x;
+      state.centerZ = best.z;
+      state.scale = Math.max(state.scale, 0.55);
+      drawAtlas();
+      selectWorldPoint(best.x, best.y, best.z, best.label);
+      document.getElementById('finderResult').textContent = `أقرب ${best.label}: X ${best.x}, Y ${best.y}, Z ${best.z} (${dist} بلوك)`;
+    }
+
+    function savePin(name, x, y, z) {
+      state.pins.unshift({
+        id: Date.now(),
+        seed: state.seedStr,
+        name,
+        x,
+        y,
+        z
+      });
+      localStorage.setItem('karina_atlas_pins', JSON.stringify(state.pins));
+      renderPins();
+      showToast('تم حفظ العلامة');
+    }
+
+    function addPinAtCenter() {
+      const bx = Math.round(state.centerX);
+      const bz = Math.round(state.centerZ);
+      const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
+      savePin(t.biome.name, bx, t.height, bz);
+    }
+
+    function deletePin(id) {
+      state.pins = state.pins.filter(p => p.id !== id);
+      localStorage.setItem('karina_atlas_pins', JSON.stringify(state.pins));
+      renderPins();
+    }
+
+    function renderPins() {
+      const list = document.getElementById('pinsList');
+      if (!list) return;
+      const mine = state.pins.filter(p => p.seed === state.seedStr);
+      if (!mine.length) {
+        list.innerHTML = `<div class="text-slate-500 text-[11px]">لا توجد علامات محفوظة لهذا السيد بعد.</div>`;
+        return;
+      }
+      list.innerHTML = mine.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+          <button onclick="state.centerX=${p.x};state.centerZ=${p.z};drawAtlas();selectWorldPoint(${p.x},${p.y},${p.z},'${p.name}')" class="text-right truncate flex-1">
+            <div class="font-bold text-white truncate">${p.name}</div>
+            <div class="font-mono text-[11px] text-cyan-300">X: ${p.x}, Y: ${p.y}, Z: ${p.z}</div>
+          </button>
+          <button onclick="copyText('/tp @s ${p.x} ${p.y} ${p.z}', 'تم نسخ /tp')" class="px-2 py-1 rounded-lg bg-purple-600/30 text-purple-200 font-mono text-[11px]">/tp</button>
+          <button onclick="deletePin(${p.id})" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-300 font-bold text-[11px]">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderCuratedSeeds() {
+      const box = document.getElementById('curatedSeedsList');
+      if (!box) return;
+      box.innerHTML = CURATED_SEEDS.map(item => `
+        <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+          <div class="truncate">
+            <div class="font-bold text-white truncate">${item.title}</div>
+            <div class="font-mono text-[11px] text-slate-400 truncate">${item.seed} · ${item.edition}</div>
+          </div>
+          <button onclick="document.getElementById('seedInput').value='${item.seed}';document.getElementById('editionSelect').value='${item.edition}';applySeedChange();closeToolSheet();"
+            class="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold shrink-0 transition">
+            تحميل
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function exportAtlasPNG() {
+      drawAtlas();
+      const link = document.createElement('a');
+      link.download = `karina-atlas-${state.seedStr}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('تم تصدير صورة PNG');
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, 2000);
+    }
+
+    // ==================== 7. INIT ====================
+    window.addEventListener('resize', resizeAtlas);
+    state.spawn = computeSpawnPoint(state.seedBig, state.edition);
+    state.centerX = state.spawn.x;
+    state.centerZ = state.spawn.z;
+    resizeAtlas();
+  </script>
+</body>
+</html>
