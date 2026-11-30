@@ -257,7 +257,6 @@
   </nav>
 
   <script>
-    // ==================== 1. 64-BIT SEED & PRNG ENGINE ====================
     const MASK_64 = (1n << 64n) - 1n;
     const MASK_48 = (1n << 48n) - 1n;
 
@@ -269,7 +268,6 @@
         if (val >= (1n << 63n)) val -= (1n << 64n);
         return val;
       }
-      // Java String.hashCode() equivalent
       let h = 0;
       for (let i = 0; i < raw.length; i++) {
         h = (Math.imul(31, h) + raw.charCodeAt(i)) | 0;
@@ -288,7 +286,6 @@
       return ((x << k) | (x >> (64n - k))) & MASK_64;
     }
 
-    // Xoroshiro128++ 64-bit generator
     function createXoroshiro128(seedBig) {
       let s0 = splitMix64(seedBig);
       let s1 = splitMix64(s0);
@@ -306,7 +303,6 @@
       };
     }
 
-    // Authentic 64-bit Slime Chunk check: ((seed + x*x*0x4c1906 + x*0x5ac0db + z*z*0x4307a7n + z*0x5f24f) ^ 0x3ad8025fn) Java LCG nextInt(10) === 0
     function isRealSlimeChunk64(chunkX, chunkZ, seedBig) {
       const cx = BigInt(chunkX);
       const cz = BigInt(chunkZ);
@@ -323,7 +319,6 @@
       return (bits % 10) === 0;
     }
 
-    // Deterministic 2D Gradient / Value Noise driven by 64-bit seed
     function seedHash2D(ix, iz, seedBig, saltBig) {
       const x = BigInt(ix);
       const z = BigInt(iz);
@@ -364,7 +359,6 @@
       return sum / norm;
     }
 
-    // ==================== 2. BIOMES & TERRAIN MODEL ====================
     const BIOMES = [
       { id: 'deep_ocean', name: 'محيط عميق', color: '#132a54', water: true },
       { id: 'ocean', name: 'محيط', color: '#1d4ed8', water: true },
@@ -445,7 +439,6 @@
 
     function computeSpawnPoint(seedBig, edition) {
       const s = getEffectiveSeed(seedBig, edition);
-      // Search near origin for land above sea level
       for (let r = 0; r <= 256; r += 16) {
         for (let a = 0; a < 8; a++) {
           const ang = (a * Math.PI) / 4;
@@ -496,7 +489,6 @@
       return list;
     }
 
-    // ==================== 3. CURATED SEEDS & STATE ====================
     const CURATED_SEEDS = [
       { title: 'وادي الكرز والقمم 1.21', seed: '-4539534291321985371', edition: 'Java' },
       { title: 'بداية غرفة المحاكمة', seed: '7092837461529384712', edition: 'Java' },
@@ -512,7 +504,7 @@
       spawn: { x: 0, y: 70, z: 0 },
       centerX: 0,
       centerZ: 0,
-      scale: 0.35, // pixels per block
+      scale: 0.35,
       highlightedBiome: null,
       hoverX: 0,
       hoverY: 64,
@@ -527,7 +519,6 @@
       dragStartCamZ: 0
     };
 
-    // ==================== 4. 3D HILLSHADING & VECTOR RENDERER ====================
     const canvas = document.getElementById('atlasCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -563,7 +554,6 @@
       ctx.fillStyle = '#040407';
       ctx.fillRect(0, 0, w, h);
 
-      // 1. Terrain with 3D Hillshading & Biome Detail
       for (let py = 0; py < h; py += step) {
         const bz = minZ + py / scale;
         for (let px = 0; px < w; px += step) {
@@ -572,7 +562,6 @@
           const tNorth = sampleTerrain(bx, bz - Math.max(4, step / scale), state.seedBig, state.edition);
           const tWest = sampleTerrain(bx - Math.max(4, step / scale), bz, state.seedBig, state.edition);
 
-          // Directional slope lighting from NW (-X, -Z)
           const slope = ((tWest.height - t.height) + (tNorth.height - t.height)) * 0.045;
           const shade = Math.max(-0.35, Math.min(0.35, slope));
 
@@ -584,9 +573,7 @@
             g = Math.round(g * 0.22 + 10);
             b = Math.round(b * 0.22 + 18);
           } else {
-            // Subtle organic texture variation
             const tex = (noise2D(bx / 14, bz / 14, state.seedBig, 0x777n) - 0.5) * 18;
-            // Water depth darkening
             const depthFactor = t.biome.water ? Math.max(0.55, Math.min(1.0, t.height / 62)) : 1.0;
             r = Math.max(0, Math.min(255, Math.round((r * depthFactor + tex) * (1 + shade))));
             g = Math.max(0, Math.min(255, Math.round((g * depthFactor + tex) * (1 + shade))));
@@ -598,7 +585,6 @@
         }
       }
 
-      // 2. Slime Chunks (64-bit)
       if (document.getElementById('optSlime')?.checked) {
         const cx0 = Math.floor(minX / 16);
         const cx1 = Math.ceil(maxX / 16);
@@ -616,7 +602,6 @@
         }
       }
 
-      // 3. 16x16 Chunk Grid
       if (document.getElementById('optGrid')?.checked && scale >= 0.22) {
         ctx.strokeStyle = 'rgba(255,255,255,0.14)';
         ctx.lineWidth = 1;
@@ -636,10 +621,8 @@
         ctx.stroke();
       }
 
-      // 4. Coordinate Ruler Marks on Left & Top Edges
       drawRulers(w, h, minX, maxX, minZ, maxZ, scale);
 
-      // 5. Structures Vector Icons
       state.visibleStructures = [];
       if (document.getElementById('optStructures')?.checked) {
         const rawStructs = getStructuresInRange(minX, maxX, minZ, maxZ, state.seedBig, state.edition);
@@ -653,7 +636,6 @@
         }
       }
 
-      // 6. Saved Pins Markers
       for (const pin of state.pins) {
         if (pin.seed !== state.seedStr) continue;
         const px = (pin.x - minX) * scale;
@@ -662,12 +644,10 @@
         drawPinMarker(ctx, px, pz, pin.name);
       }
 
-      // 7. Spawn Compass Marker
       const spX = (state.spawn.x - minX) * scale;
       const spZ = (state.spawn.z - minZ) * scale;
       drawSpawnCompass(ctx, spX, spZ);
 
-      // 8. Selection Reticle
       if (state.selectedPoint) {
         const selX = (state.selectedPoint.x - minX) * scale;
         const selZ = (state.selectedPoint.z - minZ) * scale;
@@ -719,7 +699,6 @@
       ctx.strokeStyle = '#f59e0b';
       ctx.stroke();
 
-      // Compass needle
       ctx.fillStyle = '#ef4444';
       ctx.beginPath();
       ctx.moveTo(0, -8);
@@ -827,7 +806,6 @@
       ctx.restore();
     }
 
-    // ==================== 5. CONTROLS & INTERACTIONS ====================
     function applySeedChange() {
       state.seedStr = document.getElementById('seedInput').value.trim() || '0';
       state.seedBig = parseSeedToBigInt(state.seedStr);
@@ -894,7 +872,6 @@
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
 
-      // Check structure click first
       const hit = state.visibleStructures.find(st => Math.hypot(st.sx - px, st.sz - py) <= 15);
       if (hit) {
         selectWorldPoint(hit.x, hit.y, hit.z, hit.label);
@@ -977,7 +954,6 @@
       copyText(`/tp @s ${state.hoverX} ${state.hoverY} ${state.hoverZ}`, 'تم نسخ /tp للموقع الحالي');
     }
 
-    // ==================== 6. BOTTOM SHEET PANELS ====================
     let activeSheet = null;
 
     function openSheet(panelName) {
@@ -1031,26 +1007,26 @@
     }
 
     function renderBiomePreviewSvg(biomeId) {
-      const shapes = {
-        deep_ocean: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#0f2347"/><path d="M0 14 Q9 10 18 14 T36 14 V24 H0 Z" fill="#1d4ed8"/><path d="M4 9 Q10 6 16 9 M19 18 Q25 15 31 18" stroke="#60a5fa" stroke-width="1.5" fill="none"/></svg>`,
-        ocean: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1d4ed8"/><path d="M2 9 Q9 6 16 9 T30 9 M6 16 Q13 13 20 16 T34 16" stroke="#93c5fd" stroke-width="1.6" fill="none"/></svg>`,
-        river: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#3f6212"/><path d="M8 0 C4 8, 16 14, 10 24 L22 24 C28 14, 16 8, 20 0 Z" fill="#38bdf8"/><path d="M13 4 C11 10, 18 14, 15 20" stroke="#e0f2fe" stroke-width="1.2" fill="none"/></svg>`,
-        beach: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#eab308"/><path d="M0 16 Q18 12 36 17 V24 H0 Z" fill="#2563eb"/><circle cx="25" cy="8" r="2" fill="#fef08a"/><circle cx="11" cy="11" r="1.5" fill="#ca8a04"/></svg>`,
-        plains: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="15" fill="#1e293b"/><rect y="15" width="36" height="9" fill="#65a30d"/><path d="M6 15 V10 M10 15 V11 M22 15 V9 M27 15 V11" stroke="#a3e635" stroke-width="1.6"/></svg>`,
-        forest: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#14532d"/><rect x="9" y="14" width="2.5" height="6" fill="#78350f"/><polygon points="10.25,4 4,15 16.5,15" fill="#22c55e"/><rect x="24" y="15" width="2.5" height="5" fill="#78350f"/><polygon points="25.25,7 19.5,16 31,16" fill="#16a34a"/></svg>`,
-        birch: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1e3a2f"/><rect x="10" y="5" width="4" height="19" rx="1" fill="#f8fafc"/><line x1="10" y1="9" x2="12" y2="9" stroke="#0f172a" stroke-width="1.3"/><line x1="12" y1="14" x2="14" y2="14" stroke="#0f172a" stroke-width="1.3"/><circle cx="12" cy="7" r="7" fill="#86efac" fill-opacity="0.85"/><circle cx="24" cy="11" r="6" fill="#4ade80" fill-opacity="0.85"/></svg>`,
-        dark_forest: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#091f13"/><circle cx="11" cy="11" r="7" fill="#14532d"/><circle cx="23" cy="12" r="7.5" fill="#166534"/><circle cx="17" cy="15" r="6" fill="#052e16"/></svg>`,
-        cherry: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#2b1629"/><rect x="16.5" y="12" width="3" height="9" fill="#5c2d16"/><circle cx="18" cy="10" r="7.5" fill="#f472b6"/><circle cx="12" cy="12" r="5" fill="#fbcfe8"/><circle cx="24" cy="12" r="5" fill="#ec4899"/></svg>`,
-        taiga: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#0f3d3e"/><polygon points="11,4 5,13 17,13" fill="#0d9488"/><polygon points="11,9 4,19 18,19" fill="#115e59"/><polygon points="25,6 20,14 30,14" fill="#14b8a6"/><polygon points="25,11 19,20 31,20" fill="#0f766e"/></svg>`,
-        snowy: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="14" fill="#1e293b"/><rect y="14" width="36" height="10" fill="#f1f5f9"/><circle cx="8" cy="6" r="1.4" fill="#fff"/><circle cx="20" cy="4" r="1.2" fill="#fff"/><circle cx="29" cy="8" r="1.5" fill="#fff"/></svg>`,
-        peaks: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1e293b"/><polygon points="14,3 3,24 25,24" fill="#64748b"/><polygon points="14,3 9.5,11 18.5,11" fill="#f8fafc"/><polygon points="26,8 17,24 35,24" fill="#475569"/><polygon points="26,8 22.8,14 29.2,14" fill="#e2e8f0"/></svg>`,
-        desert: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#eab308"/><path d="M0 15 Q12 10 24 15 T36 14 V24 H0 Z" fill="#ca8a04"/><rect x="25" y="9" width="3" height="10" rx="1.5" fill="#15803d"/><rect x="22.5" y="12" width="2.5" height="2" fill="#15803d"/><rect x="28" y="11" width="2.5" height="2" fill="#15803d"/></svg>`,
-        savanna: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#3f6212"/><rect y="16" width="36" height="8" fill="#a3e635"/><rect x="13" y="10" width="2.5" height="8" fill="#78350f"/><path d="M5 10 H24 L27 7" stroke="#65a30d" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`,
-        badlands: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect y="0" width="36" height="6" fill="#ea580c"/><rect y="6" width="36" height="6" fill="#f8fafc"/><rect y="12" width="36" height="6" fill="#c2410c"/><rect y="18" width="36" height="6" fill="#9a3412"/></svg>`,
-        jungle: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#064e3b"/><circle cx="9" cy="10" r="7" fill="#10b981"/><circle cx="21" cy="9" r="8" fill="#059669"/><circle cx="29" cy="14" r="6" fill="#34d399"/></svg>`,
-        mushroom: `<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#2e1065"/><rect x="15.5" y="12" width="5" height="9" fill="#e2e8f0"/><path d="M6 13 C6 5, 30 5, 30 13 Z" fill="#c084fc"/><circle cx="13" cy="9" r="1.8" fill="#f3e8ff"/><circle cx="22" cy="8" r="2" fill="#f3e8ff"/></svg>`
+      const map = {
+        deep_ocean: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#0f2347"/><path d="M0 14 Q9 10 18 14 T36 14 V24 H0 Z" fill="#1d4ed8"/></svg>',
+        ocean: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1d4ed8"/><path d="M2 10 Q9 7 16 10 T30 10 M6 16 Q13 13 20 16 T34 16" stroke="#93c5fd" stroke-width="1.6" fill="none"/></svg>',
+        river: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#3f6212"/><path d="M9 0 C5 8, 17 14, 11 24 L21 24 C27 14, 15 8, 19 0 Z" fill="#38bdf8"/></svg>',
+        beach: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#eab308"/><path d="M0 16 Q18 12 36 17 V24 H0 Z" fill="#2563eb"/></svg>',
+        plains: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="15" fill="#1e293b"/><rect y="15" width="36" height="9" fill="#65a30d"/></svg>',
+        forest: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#14532d"/><polygon points="11,4 5,15 17,15" fill="#22c55e"/><polygon points="24,7 19,16 29,16" fill="#16a34a"/></svg>',
+        birch: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1e3a2f"/><rect x="10" y="4" width="4" height="20" fill="#f8fafc"/><circle cx="12" cy="7" r="6" fill="#86efac"/></svg>',
+        dark_forest: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#091f13"/><circle cx="12" cy="11" r="7" fill="#14532d"/><circle cx="23" cy="12" r="7" fill="#166534"/></svg>',
+        cherry: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#2b1629"/><circle cx="18" cy="10" r="7.5" fill="#f472b6"/><circle cx="12" cy="12" r="5" fill="#fbcfe8"/><circle cx="24" cy="12" r="5" fill="#ec4899"/></svg>',
+        taiga: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#0f3d3e"/><polygon points="12,4 6,14 18,14" fill="#0d9488"/><polygon points="24,6 19,16 29,16" fill="#14b8a6"/></svg>',
+        snowy: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="14" fill="#1e293b"/><rect y="14" width="36" height="10" fill="#f1f5f9"/></svg>',
+        peaks: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1e293b"/><polygon points="14,3 3,24 25,24" fill="#64748b"/><polygon points="14,3 10,11 18,11" fill="#f8fafc"/></svg>',
+        desert: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#eab308"/><path d="M0 15 Q12 10 24 15 T36 14 V24 H0 Z" fill="#ca8a04"/></svg>',
+        savanna: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#3f6212"/><rect y="16" width="36" height="8" fill="#a3e635"/></svg>',
+        badlands: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect y="0" width="36" height="8" fill="#ea580c"/><rect y="8" width="36" height="8" fill="#f8fafc"/><rect y="16" width="36" height="8" fill="#9a3412"/></svg>',
+        jungle: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#064e3b"/><circle cx="11" cy="11" r="7" fill="#10b981"/><circle cx="23" cy="11" r="7" fill="#059669"/></svg>',
+        mushroom: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#2e1065"/><path d="M7 13 C7 5, 29 5, 29 13 Z" fill="#c084fc"/></svg>'
       };
-      return shapes[biomeId] || `<span class="w-8 h-6 rounded-lg shrink-0 bg-purple-600/40 border border-white/15 inline-block"></span>`;
+      return map[biomeId] || '';
     }
 
     function renderBiomeButtons() {
@@ -1085,4 +1061,75 @@
       ).filter(s => s.type === type);
 
       if (!candidates.length) {
-        document.g
+        document.getElementById('finderResult').textContent = 'لم يتم العثور على هذا المعلم ضمن 3200 بلوك.';
+        return;
+      }
+
+      candidates.sort((a, b) => Math.hypot(a.x - state.centerX, a.z - state.centerZ) - Math.hypot(b.x - state.centerX, b.z - state.centerZ));
+      const best = candidates[0];
+      const dist = Math.round(Math.hypot(best.x - state.centerX, best.z - state.centerZ));
+      state.centerX = best.x;
+      state.centerZ = best.z;
+      state.scale = Math.max(state.scale, 0.55);
+      drawAtlas();
+      selectWorldPoint(best.x, best.y, best.z, best.label);
+      document.getElementById('finderResult').textContent = `أقرب ${best.label}: X ${best.x}, Y ${best.y}, Z ${best.z} (${dist} بلوك)`;
+    }
+
+    function savePin(name, x, y, z) {
+      state.pins.unshift({
+        id: Date.now(),
+        seed: state.seedStr,
+        name,
+        x,
+        y,
+        z
+      });
+      localStorage.setItem('karina_atlas_pins', JSON.stringify(state.pins));
+      renderPins();
+      showToast('تم حفظ العلامة');
+    }
+
+    function addPinAtCenter() {
+      const bx = Math.round(state.centerX);
+      const bz = Math.round(state.centerZ);
+      const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
+      savePin(t.biome.name, bx, t.height, bz);
+    }
+
+    function deletePin(id) {
+      state.pins = state.pins.filter(p => p.id !== id);
+      localStorage.setItem('karina_atlas_pins', JSON.stringify(state.pins));
+      renderPins();
+    }
+
+    function renderPins() {
+      const list = document.getElementById('pinsList');
+      if (!list) return;
+      const mine = state.pins.filter(p => p.seed === state.seedStr);
+      if (!mine.length) {
+        list.innerHTML = `<div class="text-slate-500 text-[11px]">لا توجد علامات محفوظة لهذا السيد بعد.</div>`;
+        return;
+      }
+      list.innerHTML = mine.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+          <button onclick="state.centerX=${p.x};state.centerZ=${p.z};drawAtlas();selectWorldPoint(${p.x},${p.y},${p.z},'${p.name}')" class="text-right truncate flex-1">
+            <div class="font-bold text-white truncate">${p.name}</div>
+            <div class="font-mono text-[11px] text-cyan-300">X: ${p.x}, Y: ${p.y}, Z: ${p.z}</div>
+          </button>
+          <button onclick="copyText('/tp @s ${p.x} ${p.y} ${p.z}', 'تم نسخ /tp')" class="px-2 py-1 rounded-lg bg-purple-600/30 text-purple-200 font-mono text-[11px]">/tp</button>
+          <button onclick="deletePin(${p.id})" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-300 font-bold text-[11px]">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderCuratedSeeds() {
+      const box = document.getElementById('curatedSeedsList');
+      if (!box) return;
+      box.innerHTML = CURATED_SEEDS.map(item => `
+        <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+          <div class="truncate">
+            <div class="font-bold text-white truncate">${item.title}</div>
+            <div class="font-mono text-[11px] text-slate-400 truncate">${item.seed} · ${item.edition}</div>
+          </div>
+          <button 
