@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Karina Atlas 1.21+ | أطلس كرينا للسيدات والخرائط</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أفضل سيرفرات ماينكرافت | Karina Servers Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -16,13 +16,6 @@
           fontFamily: {
             sans: ['Cairo', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: '#050508',
-            surface: '#0b0b12',
-            panel: '#12121d',
-            accentPurple: '#9333ea',
-            accentCyan: '#06b6d4',
           }
         }
       }
@@ -30,1178 +23,331 @@
   </script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      background-color: #050508;
+      background: radial-gradient(circle at top, #170d2b 0%, #07070c 45%, #050508 100%);
       color: #f8fafc;
       font-family: 'Cairo', sans-serif;
-      overflow: hidden;
-      height: 100%;
-      width: 100%;
+      min-height: 100vh;
     }
-    .glass {
-      background: rgba(12, 12, 20, 0.9);
+    .glass-card {
+      background: rgba(15, 15, 25, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    canvas { touch-action: none; display: block; }
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: 0 12px 30px -12px rgba(6, 182, 212, 0.22);
+    }
   </style>
 </head>
-<body class="select-none">
+<body class="pb-14">
 
-  <!-- Toast -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-all duration-200 -translate-y-2">
-    <div class="glass border-cyan-500/40 text-white px-4 py-2 rounded-xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-200">
+    <div class="bg-[#11131f]/95 border border-cyan-400/50 text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold">
       <span class="text-cyan-400">✔</span>
-      <span id="toastMsg">تم النسخ</span>
+      <span id="toastText">تم نسخ عنوان السيرفر</span>
     </div>
   </div>
 
-  <!-- TOP BAR -->
-  <header id="topBar" class="fixed top-0 inset-x-0 z-30 glass px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2 shrink-0">
-      <button type="button" onclick="toggleMenuDrawer()" title="قائمة الأدوات" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white font-bold transition cursor-pointer">
-        ☰
-      </button>
-      <div class="hidden sm:block leading-tight">
-        <div class="text-xs font-black bg-gradient-to-l from-purple-400 to-cyan-400 bg-clip-text text-transparent">Karina Atlas</div>
-        <div class="text-[10px] font-mono text-slate-400">MC 1.21+</div>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#07070d]/85 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-purple-600/25">
+          ⛏
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-black bg-gradient-to-l from-purple-400 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">
+            دليل سيرفرات ماينكرافت
+          </h1>
+          <p class="text-[11px] text-slate-400">Java · Bedrock · Crossplay</p>
+        </div>
       </div>
-    </div>
 
-    <!-- Seed Input & Go -->
-    <div class="flex items-center gap-1.5 flex-1 max-w-md">
-      <button type="button" onclick="randomSeed()" title="سيد عشوائي" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-sm shrink-0 transition cursor-pointer">
-        🔀
+      <button type="button" onclick="openAddModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-purple-600/25 transition cursor-pointer">
+        + أضف سيرفر
       </button>
-      <button type="button" onclick="goToSeedInput()" class="px-3 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shrink-0 shadow-md shadow-emerald-600/20 transition cursor-pointer">
-        اذهب
-      </button>
-      <input id="seedInput" type="text" value="2299600797755994639" onkeydown="if(event.key==='Enter') goToSeedInput()"
-        placeholder="أدخل السيد..."
-        class="w-full h-9 bg-black/75 border border-white/15 focus:border-cyan-400 rounded-xl px-3 font-mono text-xs sm:text-sm text-cyan-300 outline-none" />
     </div>
-
-    <!-- Edition Selector -->
-    <select id="editionSelect" onchange="applySeedChange()" class="h-9 bg-black/75 border border-white/15 rounded-xl px-2 text-xs font-bold text-white outline-none shrink-0">
-      <option value="Java">Java</option>
-      <option value="Bedrock">Bedrock</option>
-    </select>
   </header>
 
-  <!-- MAP CANVAS WRAPPER -->
-  <div id="mapViewport" class="fixed inset-0 pt-[52px] pb-[64px] bg-[#040407]">
-    <canvas id="atlasCanvas"></canvas>
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
 
-    <!-- Spawn Button -->
-    <button type="button" onclick="goToSpawn()" class="absolute top-16 right-3 z-20 glass hover:bg-purple-600/30 border-purple-500/40 text-white px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-lg transition cursor-pointer">
-      <span class="text-cyan-400">◎</span>
-      <span>سباون</span>
-    </button>
+    <!-- Hero & Search -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
+          مختارات سريعة ومنظمة
+        </span>
+        <h2 class="text-xl sm:text-3xl font-black text-white">
+          اختر سيرفرك المفضل وانسخ الـ IP مباشرة
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+          تصفح أفضل السيرفرات حسب النمط أو النسخة، انسخ عنوان الدخول بضغطة واحدة، أو أضف سيرفراتك الخاصة لتبقى محفوظة على جهازك.
+        </p>
+      </div>
 
-    <!-- Zoom Controls -->
-    <div class="absolute top-28 right-3 z-20 flex flex-col gap-1.5">
-      <button type="button" onclick="zoomAtCenter(1.35)" title="تكبير" class="w-9 h-9 rounded-xl glass hover:bg-white/15 text-white font-black text-base shadow-lg transition cursor-pointer">+</button>
-      <button type="button" onclick="zoomAtCenter(0.74)" title="تصغير" class="w-9 h-9 rounded-xl glass hover:bg-white/15 text-white font-black text-base shadow-lg transition cursor-pointer">−</button>
+      <!-- Search Input -->
+      <div class="relative">
+        <input id="searchInput" type="text" oninput="renderServers()"
+          placeholder="ابحث باسم السيرفر، الـ IP، أو النمط (مثل: SMP، BoxPvP، Bedrock)..."
+          class="w-full h-11 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-2xl px-4 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition" />
+      </div>
+
+      <!-- Category Filters -->
+      <div id="filterBar" class="flex flex-wrap gap-2">
+        <button type="button" data-cat="ALL" onclick="setCategory('ALL')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white transition cursor-pointer">الكل</button>
+        <button type="button" data-cat="Crossplay" onclick="setCategory('Crossplay')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">Crossplay</button>
+        <button type="button" data-cat="SMP" onclick="setCategory('SMP')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">SMP / Survival</button>
+        <button type="button" data-cat="PvP" onclick="setCategory('PvP')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">BoxPvP & PvP</button>
+      </div>
+    </section>
+
+    <!-- Servers Count -->
+    <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+      <span id="serversCount">عرض 0 سيرفر</span>
+      <button type="button" onclick="resetCustomServers()" class="text-cyan-400 hover:underline font-bold cursor-pointer">استعادة القائمة الافتراضية</button>
     </div>
 
-    <!-- Live Coords & Biome Pill -->
-    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 glass border-cyan-500/30 rounded-2xl px-3.5 py-2 flex items-center gap-3 text-xs shadow-2xl max-w-[95vw]">
-      <span id="liveBiomeName" class="font-extrabold text-cyan-300 truncate">تايغا</span>
-      <span class="text-white/20">|</span>
-      <span id="liveCoords" class="font-mono text-slate-200 whitespace-nowrap">X: 0 · Z: 0</span>
-      <button type="button" onclick="copyLiveTp()" title="نسخ أمر الانتقال" class="px-2 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600 text-white font-mono text-[11px] transition cursor-pointer">
-        /tp
-      </button>
-    </div>
+    <!-- Servers Grid -->
+    <section id="serversGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+  </main>
 
-    <!-- Selected Point / Structure Card -->
-    <div id="inspectCard" class="hidden absolute top-16 left-3 z-20 glass border-purple-500/40 rounded-2xl p-3.5 w-64 shadow-2xl space-y-2 text-xs">
-      <div class="flex items-start justify-between gap-2">
+  <!-- Add Server Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAddModal()">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 space-y-4 border-purple-500/35">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-base font-black text-white">إضافة سيرفر جديد</h3>
+        <button type="button" onclick="closeAddModal()" class="text-slate-400 hover:text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="handleAddServer(event)" class="space-y-3 text-xs sm:text-sm">
         <div>
-          <div id="inspectTitle" class="font-black text-white text-sm">معلم</div>
-          <div id="inspectSub" class="text-[11px] text-cyan-300 font-mono">X: 0, Y: 70, Z: 0</div>
+          <label class="block text-slate-300 font-bold mb-1">اسم السيرفر</label>
+          <input id="srvName" type="text" required placeholder="مثال: Karina SMP"
+            class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-3 text-white outline-none" />
         </div>
-        <button type="button" onclick="closeInspectCard()" class="text-slate-400 hover:text-white font-bold cursor-pointer">✕</button>
-      </div>
-      <div id="inspectMeta" class="text-[11px] text-slate-300">المسافة من السباون: 0 بلوك</div>
-      <div class="flex items-center gap-1.5 pt-1">
-        <button type="button" id="inspectCopyBtn" class="flex-1 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition cursor-pointer">
-          نسخ /tp
-        </button>
-        <button type="button" id="inspectSavePinBtn" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 font-bold transition cursor-pointer" title="حفظ كعلامة">
-          ★
-        </button>
-      </div>
-    </div>
-  </div>
 
-  <!-- BOTTOM SHEET DRAWER -->
-  <div id="toolSheet" class="hidden fixed inset-x-0 bottom-[64px] z-30 glass border-t border-purple-500/30 rounded-t-3xl max-h-[62vh] flex flex-col shadow-2xl">
-    <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between shrink-0">
-      <h3 id="sheetTitle" class="text-sm font-black text-white">الأداة</h3>
-      <button type="button" onclick="closeToolSheet()" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
-    </div>
-
-    <div id="sheetBody" class="p-4 overflow-y-auto no-scrollbar space-y-3 text-xs">
-      <!-- Panel 1: Biomes -->
-      <div id="panel-biomes" class="sheet-panel hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-400">اضغط على منطقة أحيائية لإبرازها على الخريطة:</span>
-          <button type="button" onclick="setHighlightedBiome(null)" class="text-cyan-400 font-bold hover:underline cursor-pointer">إظهار الكل</button>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">عنوان الدخول (IP)</label>
+          <input id="srvIp" type="text" required placeholder="مثال: play.example.com"
+            class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-3 font-mono text-cyan-300 outline-none" />
         </div>
-        <div id="biomeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-      </div>
 
-      <!-- Panel 2: Finder -->
-      <div id="panel-finder" class="sheet-panel hidden space-y-2.5">
-        <p class="text-slate-400">البحث عن أقرب معلم محسوب من إحداثيات مركز الخريطة الحالية والانتقال إليه:</p>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <button type="button" onclick="findNearest('village')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition cursor-pointer">🏘️ قرية (Village)</button>
-          <button type="button" onclick="findNearest('trial')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition cursor-pointer">銅 غرفة محاكمة</button>
-          <button type="button" onclick="findNearest('ancient')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition cursor-pointer">🏛️ مدينة قديمة</button>
-          <button type="button" onclick="findNearest('portal')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition cursor-pointer">🟣 بوابة محطمة</button>
-          <button type="button" onclick="findNearest('outpost')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition cursor-pointer">🏹 برج اللصوص</button>
-          <button type="button" onclick="findNearest('monument')" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-600/25 border border-white/10 text-right font-bold transition cursor-pointer">🔱 معبد المحيط</button>
-        </div>
-        <div id="finderResult" class="text-cyan-300 font-mono pt-1"></div>
-      </div>
-
-      <!-- Panel 3: Settings -->
-      <div id="panel-settings" class="sheet-panel hidden space-y-3">
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-          <span class="font-bold text-white">إظهار المعالم (Structures)</span>
-          <input type="checkbox" id="optStructures" checked onchange="safeDrawAtlas()" class="accent-purple-500 w-4 h-4">
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-          <span class="font-bold text-lime-300">سلايم تشنك (Slime Chunks - 64-bit)</span>
-          <input type="checkbox" id="optSlime" onchange="safeDrawAtlas()" class="accent-lime-400 w-4 h-4">
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-          <span class="font-bold text-cyan-300">شبكة التشنكات (16×16 Chunk Grid)</span>
-          <input type="checkbox" id="optGrid" onchange="safeDrawAtlas()" class="accent-cyan-400 w-4 h-4">
-        </label>
-        <div class="flex gap-2 pt-1">
-          <button type="button" onclick="exportAtlasPNG()" class="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold transition cursor-pointer">
-            تصدير صورة PNG
-          </button>
-          <button type="button" onclick="resetCamera()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition cursor-pointer">
-            إعادة ضبط الزوم
-          </button>
-        </div>
-      </div>
-
-      <!-- Panel 4: Pins & Curated Seeds -->
-      <div id="panel-pins" class="sheet-panel hidden space-y-4">
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-amber-300">العلامات المحفوظة (Pins)</span>
-            <button type="button" onclick="addPinAtCenter()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/30 font-bold cursor-pointer">
-              + حفظ المركز الحالي
-            </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">النسخة / المنصة</label>
+            <input id="srvEdition" type="text" value="Java & Bedrock"
+              class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-3 text-white outline-none" />
           </div>
-          <div id="pinsList" class="space-y-1.5"></div>
-        </div>
-
-        <div class="space-y-2 pt-2 border-t border-white/10">
-          <span class="font-extrabold text-purple-300">سيدات مختارة 1.21+</span>
-          <div id="curatedSeedsList" class="space-y-1.5"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SIDE DRAWER (FROM ☰) -->
-  <div id="menuDrawer" class="hidden fixed inset-0 z-50 bg-black/70 flex" onclick="if(event.target===this) toggleMenuDrawer()">
-    <div class="w-72 max-w-[82vw] h-full glass border-l border-white/10 p-4 flex flex-col justify-between">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-white/10">
-          <span class="font-black text-base text-white">Karina Atlas</span>
-          <button type="button" onclick="toggleMenuDrawer()" class="text-slate-400 hover:text-white font-bold cursor-pointer">✕</button>
-        </div>
-        <div class="space-y-2 text-xs">
-          <div class="text-slate-400 font-bold">انتقال سريع لإحداثيات (X, Z)</div>
-          <div class="flex gap-2">
-            <input id="quickX" type="number" placeholder="X" class="w-full bg-black/70 border border-white/15 rounded-xl px-2.5 py-2 font-mono text-white outline-none">
-            <input id="quickZ" type="number" placeholder="Z" class="w-full bg-black/70 border border-white/15 rounded-xl px-2.5 py-2 font-mono text-white outline-none">
-            <button type="button" onclick="quickJump()" class="px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold cursor-pointer">اذهب</button>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">النمط</label>
+            <select id="srvCategory" class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-2.5 text-white outline-none">
+              <option value="Crossplay">Crossplay</option>
+              <option value="SMP">SMP</option>
+              <option value="PvP">PvP</option>
+            </select>
           </div>
         </div>
-      </div>
-      <div class="text-[11px] text-slate-500 font-mono">64-bit BigInt Engine · 1.21+</div>
+
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">وصف مختصر</label>
+          <input id="srvDesc" type="text" placeholder="اقتصاد، حماية أراضي، فعاليات أسبوعية..."
+            class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-3 text-white outline-none" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-cyan-600 hover:opacity-95 text-white font-extrabold transition cursor-pointer">
+            حفظ السيرفر
+          </button>
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold transition cursor-pointer">
+            إلغاء
+          </button>
+        </div>
+      </form>
     </div>
   </div>
-
-  <!-- BOTTOM NAVIGATION BAR (4 TABS) -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-white/10 h-[64px] grid grid-cols-4 items-center px-1">
-    <button type="button" onclick="openSheet('biomes')" id="nav-biomes" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
-      <span class="text-lg leading-none">🌲</span>
-      <span class="text-[11px] font-bold">المناطق الأحيائية</span>
-    </button>
-    <button type="button" onclick="openSheet('finder')" id="nav-finder" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
-      <span class="text-lg leading-none">🔍</span>
-      <span class="text-[11px] font-bold">الباحث</span>
-    </button>
-    <button type="button" onclick="openSheet('settings')" id="nav-settings" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
-      <span class="text-lg leading-none">⚙️</span>
-      <span class="text-[11px] font-bold">إعدادات الخريطة</span>
-    </button>
-    <button type="button" onclick="openSheet('pins')" id="nav-pins" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
-      <span class="text-lg leading-none">📍</span>
-      <span class="text-[11px] font-bold">علامات</span>
-    </button>
-  </nav>
 
   <script>
-    const MASK_64 = (1n << 64n) - 1n;
-    const MASK_48 = (1n << 48n) - 1n;
-
-    function toBigIntSafe(v) {
-      if (typeof v === 'bigint') return v & MASK_64;
-      const n = Math.trunc(Number(v) || 0);
-      return BigInt(n) & MASK_64;
-    }
-
-    function parseSeedToBigInt(input) {
-      const raw = String(input ?? '').trim();
-      if (!raw) return 0n;
-      if (/^-?\d+$/.test(raw)) {
-        try {
-          let val = BigInt(raw) & MASK_64;
-          if (val >= (1n << 63n)) val -= (1n << 64n);
-          return val;
-        } catch (_) {
-          return 0n;
-        }
+    const DEFAULT_SERVERS = [
+      {
+        id: 'complex',
+        name: 'Complex Gaming',
+        ip: 'hub.mc-complex.com',
+        port: 'Bedrock: 19132',
+        edition: 'Java & Bedrock',
+        category: 'Crossplay',
+        badge: 'شبكة متكاملة',
+        desc: 'تضم أنماط SMP وSkyblock وPrison مع دعم اللعب المشترك بين نسختي Java وBedrock.'
+      },
+      {
+        id: 'blossomcraft',
+        name: 'BlossomCraft',
+        ip: 'buzz.blossomcraft.org',
+        port: 'Java & Bedrock',
+        edition: 'Java & Bedrock',
+        category: 'SMP',
+        badge: 'SMP اقتصادي',
+        desc: 'تجربة بقاء مجتمعية هادئة تركز على الاقتصاد، التجارة بين اللاعبين، وحماية البناء.'
+      },
+      {
+        id: 'mysticmc',
+        name: 'MysticMC',
+        ip: 'buzz.mysticmc.co',
+        port: 'Java & Bedrock',
+        edition: 'Java & Bedrock',
+        category: 'SMP',
+        badge: 'Survival / SMP',
+        desc: 'سيرفر بقاء واقتصاد بنظام ترقيات وسوق نشط للاعبين على مختلف الأجهزة.'
+      },
+      {
+        id: 'boxpvp',
+        name: 'Boxpvp',
+        ip: 'boxpvp.net',
+        port: 'Java Edition',
+        edition: 'Java',
+        category: 'PvP',
+        badge: 'BoxPvP',
+        desc: 'ساحات قتال وتطوير عتاد متدرج لعشاق نمط BoxPvP والمواجهات السريعة.'
+      },
+      {
+        id: 'clashsmp',
+        name: 'ClashSMP',
+        ip: 'ClashSMP.net',
+        port: 'Java & Bedrock',
+        edition: 'Java & Bedrock',
+        category: 'PvP',
+        badge: 'Lifesteal SMP',
+        desc: 'بقاء تنافسي بأسلوب Lifesteal مع تحالفات، غارات، واقتصاد حي.'
+      },
+      {
+        id: 'minehut',
+        name: 'Minehut',
+        ip: 'mc.minehut.com',
+        port: 'Bedrock: bedrock.minehut.com (19132)',
+        edition: 'Java & Bedrock',
+        category: 'Crossplay',
+        badge: 'مجتمع السيرفرات',
+        desc: 'منصة تضم عدداً كبيراً من السيرفرات المجتمعية والألعاب المصغرة المتنوعة.'
       }
-      let h = 0;
-      for (let i = 0; i < raw.length; i++) {
-        h = (Math.imul(31, h) + raw.charCodeAt(i)) | 0;
-      }
-      return BigInt(h);
-    }
-
-    function splitMix64(x) {
-      let z = (toBigIntSafe(x) + 0x9e3779b97f4a7c15n) & MASK_64;
-      z = ((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n) & MASK_64;
-      z = ((z ^ (z >> 27n)) * 0x94d049bb133111ebn) & MASK_64;
-      return z ^ (z >> 31n);
-    }
-
-    function rotl64(x, k) {
-      const bx = toBigIntSafe(x);
-      const bk = BigInt(k);
-      return ((bx << bk) | (bx >> (64n - bk))) & MASK_64;
-    }
-
-    function createXoroshiro128(seedBig) {
-      let s0 = splitMix64(seedBig);
-      let s1 = splitMix64(s0);
-      return {
-        nextLong() {
-          const result = (rotl64((s0 + s1) & MASK_64, 17n) + s0) & MASK_64;
-          s1 ^= s0;
-          s0 = (rotl64(s0, 49n) ^ s1 ^ ((s1 << 21n) & MASK_64)) & MASK_64;
-          s1 = rotl64(s1, 28n);
-          return result;
-        },
-        nextFloat() {
-          return Number(this.nextLong() >> 40n) / 16777216.0;
-        }
-      };
-    }
-
-    function isRealSlimeChunk64(chunkX, chunkZ, seedBig) {
-      const cx = toBigIntSafe(chunkX);
-      const cz = toBigIntSafe(chunkZ);
-      const sb = toBigIntSafe(seedBig);
-      const term = (
-        sb +
-        cx * cx * 0x4c1906n +
-        cx * 0x5ac0dbn +
-        cz * cz * 0x4307a7n +
-        cz * 0x5f24fn
-      ) & MASK_64;
-      let state = ((term ^ 0x3ad8025fn) ^ 0x5deece66dn) & MASK_48;
-      state = (state * 0x5deece66dn + 0xbn) & MASK_48;
-      const bits = Number(state >> 17n);
-      return (bits % 10) === 0;
-    }
-
-    function seedHash2D(ix, iz, seedBig, saltBig) {
-      const x = toBigIntSafe(ix);
-      const z = toBigIntSafe(iz);
-      const sb = toBigIntSafe(seedBig);
-      const sl = toBigIntSafe(saltBig);
-      let h = (sb ^ sl ^ (x * 0xd6e8feb86659fd93n) ^ (z * 0xa5a3564e27f8862dn)) & MASK_64;
-      h = splitMix64(h);
-      return Number(h & 0xffffffffn) / 4294967296.0;
-    }
-
-    function noise2D(x, z, seedBig, saltBig) {
-      const xi = Math.floor(Number(x) || 0);
-      const zi = Math.floor(Number(z) || 0);
-      const xf = (Number(x) || 0) - xi;
-      const zf = (Number(z) || 0) - zi;
-      const u = xf * xf * (3 - 2 * xf);
-      const v = zf * zf * (3 - 2 * zf);
-
-      const n00 = seedHash2D(xi, zi, seedBig, saltBig);
-      const n10 = seedHash2D(xi + 1, zi, seedBig, saltBig);
-      const n01 = seedHash2D(xi, zi + 1, seedBig, saltBig);
-      const n11 = seedHash2D(xi + 1, zi + 1, seedBig, saltBig);
-
-      const nx0 = n00 + (n10 - n00) * u;
-      const nx1 = n01 + (n11 - n01) * u;
-      return nx0 + (nx1 - nx0) * v;
-    }
-
-    function fbm2D(x, z, seedBig, saltBig, octaves = 4) {
-      let sum = 0;
-      let amp = 0.5;
-      let freq = 1.0;
-      let norm = 0;
-      const baseSalt = toBigIntSafe(saltBig);
-      for (let i = 0; i < octaves; i++) {
-        sum += amp * noise2D(x * freq, z * freq, seedBig, (baseSalt + BigInt(i * 7919)) & MASK_64);
-        norm += amp;
-        amp *= 0.5;
-        freq *= 2.02;
-      }
-      return sum / norm;
-    }
-
-    const BIOMES = [
-      { id: 'deep_ocean', name: 'محيط عميق', color: '#132a54', water: true },
-      { id: 'ocean', name: 'محيط', color: '#1d4ed8', water: true },
-      { id: 'river', name: 'نهر', color: '#2563eb', water: true },
-      { id: 'beach', name: 'شاطئ', color: '#eab308', water: false },
-      { id: 'plains', name: 'سهول', color: '#65a30d', water: false },
-      { id: 'forest', name: 'غابة', color: '#166534', water: false },
-      { id: 'birch', name: 'غابة البتولا', color: '#4ade80', water: false },
-      { id: 'dark_forest', name: 'غابة مظلمة', color: '#14532d', water: false },
-      { id: 'cherry', name: 'أزهار الكرز', color: '#f472b6', water: false },
-      { id: 'taiga', name: 'تايغا', color: '#0f766e', water: false },
-      { id: 'snowy', name: 'تندرا ثلجية', color: '#e2e8f0', water: false },
-      { id: 'peaks', name: 'قمم جبلية', color: '#94a3b8', water: false },
-      { id: 'desert', name: 'صحراء', color: '#ca8a04', water: false },
-      { id: 'savanna', name: 'سافانا', color: '#a3e635', water: false },
-      { id: 'badlands', name: 'أراضي وعرة', color: '#ea580c', water: false },
-      { id: 'jungle', name: 'أدغال', color: '#059669', water: false },
-      { id: 'mushroom', name: 'جزيرة الفطر', color: '#a855f7', water: false }
     ];
 
-    const BIOME_MAP = Object.fromEntries(BIOMES.map(b => [b.id, b]));
+    const STORAGE_KEY = 'karina_mc_servers_v1';
+    let activeCategory = 'ALL';
 
-    function getEffectiveSeed(seedBig, edition) {
-      const sb = toBigIntSafe(seedBig);
-      return edition === 'Bedrock' ? ((sb ^ 0x424544524f434bn) & MASK_64) : sb;
-    }
-
-    function sampleTerrain(bx, bz, seedBig, edition) {
-      const s = getEffectiveSeed(seedBig, edition);
-      const x = Number(bx) || 0;
-      const z = Number(bz) || 0;
-      const cont = fbm2D(x / 520, z / 520, s, 0x101n, 4);
-      const temp = fbm2D(x / 380 + 17.3, z / 380 - 29.1, s, 0x202n, 3);
-      const humid = fbm2D(x / 340 - 41.7, z / 340 + 13.8, s, 0x303n, 3);
-      const riverRaw = fbm2D(x / 260 + 9.4, z / 260 + 63.2, s, 0x404n, 3);
-      const riverDist = Math.abs(riverRaw - 0.5);
-
-      let biomeId = 'plains';
-      let height = 64 + (cont - 0.5) * 68;
-
-      if (cont < 0.29) {
-        biomeId = 'deep_ocean';
-        height = 38 + (cont / 0.29) * 12;
-      } else if (cont < 0.37) {
-        if (temp > 0.77 && humid < 0.30) {
-          biomeId = 'mushroom';
-          height = 66 + (cont - 0.37) * 20;
-        } else {
-          biomeId = 'ocean';
-          height = 50 + ((cont - 0.29) / 0.08) * 12;
-        }
-      } else if (riverDist < 0.022 && cont > 0.38 && cont < 0.74) {
-        biomeId = 'river';
-        height = 59;
-      } else if (cont < 0.405) {
-        biomeId = 'beach';
-        height = 63 + (cont - 0.37) * 30;
-      } else if (cont > 0.76) {
-        biomeId = 'peaks';
-        height = 128 + ((cont - 0.76) / 0.24) * 85;
-      } else if (temp < 0.30) {
-        biomeId = humid > 0.52 ? 'taiga' : 'snowy';
-        height = 68 + (cont - 0.4) * 55;
-      } else if (temp > 0.70) {
-        if (humid < 0.32) biomeId = 'desert';
-        else if (humid < 0.48) biomeId = 'badlands';
-        else if (humid < 0.68) biomeId = 'savanna';
-        else biomeId = 'jungle';
-        height = 66 + (cont - 0.4) * 62;
-      } else {
-        if (humid > 0.75) biomeId = 'cherry';
-        else if (humid > 0.52) biomeId = 'dark_forest';
-        else if (humid > 0.40) biomeId = 'forest';
-        else if (humid > 0.32) biomeId = 'birch';
-        else biomeId = 'plains';
-        height = 65 + (cont - 0.4) * 45;
-      }
-
-      return { biome: BIOME_MAP[biomeId] || BIOMES[4], height: Math.round(height), cont, temp, humid };
-    }
-
-    function computeSpawnPoint(seedBig, edition) {
-      for (let r = 0; r <= 256; r += 16) {
-        for (let a = 0; a < 8; a++) {
-          const ang = (a * Math.PI) / 4;
-          const x = Math.round(Math.cos(ang) * r);
-          const z = Math.round(Math.sin(ang) * r);
-          const t = sampleTerrain(x, z, seedBig, edition);
-          if (!t.biome.water && t.height >= 63) {
-            return { x, y: t.height + 1, z };
-          }
-        }
-      }
-      const fallback = sampleTerrain(0, 0, seedBig, edition);
-      return { x: 0, y: Math.max(65, fallback.height + 1), z: 0 };
-    }
-
-    function getStructuresInRange(minX, maxX, minZ, maxZ, seedBig, edition) {
-      const s = getEffectiveSeed(seedBig, edition);
-      const cell = 320;
-      const list = [];
-      const gx0 = Math.floor(minX / cell) - 1;
-      const gx1 = Math.floor(maxX / cell) + 1;
-      const gz0 = Math.floor(minZ / cell) - 1;
-      const gz1 = Math.floor(maxZ / cell) + 1;
-
-      for (let gx = gx0; gx <= gx1; gx++) {
-        for (let gz = gz0; gz <= gz1; gz++) {
-          const rng = createXoroshiro128((s ^ (toBigIntSafe(gx) * 0x9e3779b9n) ^ (toBigIntSafe(gz) * 0x85ebca6bn)) & MASK_64);
-          const ox = Math.round((rng.nextFloat() - 0.5) * cell * 0.72);
-          const oz = Math.round((rng.nextFloat() - 0.5) * cell * 0.72);
-          const wx = gx * cell + ox;
-          const wz = gz * cell + oz;
-          const pick = rng.nextFloat();
-          const t = sampleTerrain(wx, wz, seedBig, edition);
-
-          if (t.biome.id === 'ocean' || t.biome.id === 'deep_ocean') {
-            if (pick > 0.72) list.push({ type: 'monument', label: 'معبد المحيط', x: wx, y: 56, z: wz });
-          } else if (t.biome.id === 'peaks' || t.biome.id === 'snowy') {
-            if (pick > 0.52) list.push({ type: 'ancient', label: 'مدينة قديمة', x: wx, y: -51, z: wz });
-            else if (pick > 0.25) list.push({ type: 'village', label: 'قرية ثلجية', x: wx, y: t.height, z: wz });
-          } else {
-            if (pick < 0.34) list.push({ type: 'village', label: 'قرية', x: wx, y: t.height, z: wz });
-            else if (pick < 0.54) list.push({ type: 'trial', label: 'غرفة محاكمة', x: wx, y: -24, z: wz });
-            else if (pick < 0.72) list.push({ type: 'portal', label: 'بوابة محطمة', x: wx, y: t.height, z: wz });
-            else if (pick < 0.85) list.push({ type: 'outpost', label: 'برج اللصوص', x: wx, y: t.height, z: wz });
-          }
-        }
-      }
-      return list;
-    }
-
-    const CURATED_SEEDS = [
-      { title: 'وادي الكرز والقمم 1.21', seed: '-4539534291321985371', edition: 'Java' },
-      { title: 'بداية غرفة المحاكمة', seed: '7092837461529384712', edition: 'Java' },
-      { title: 'سبيدرن سريع', seed: '3847592019283746510', edition: 'Java' },
-      { title: 'جزيرة الفطر الآمنة', seed: '-9081726354453627189', edition: 'Bedrock' },
-      { title: '4 مدن قديمة متقاربة', seed: '-3344556677889900112', edition: 'Java' }
-    ];
-
-    function loadPinsSafe() {
+    function loadServers() {
       try {
-        const raw = localStorage.getItem('karina_atlas_pins');
-        return raw ? JSON.parse(raw) : [];
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_SERVERS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_SERVERS];
       } catch (_) {
-        return [];
+        return [...DEFAULT_SERVERS];
       }
     }
 
-    const state = {
-      seedStr: '2299600797755994639',
-      seedBig: parseSeedToBigInt('2299600797755994639'),
-      edition: 'Java',
-      spawn: { x: 0, y: 70, z: 0 },
-      centerX: 0,
-      centerZ: 0,
-      scale: 0.35,
-      highlightedBiome: null,
-      hoverX: 0,
-      hoverY: 64,
-      hoverZ: 0,
-      selectedPoint: null,
-      visibleStructures: [],
-      pins: loadPinsSafe(),
-      dragging: false,
-      dragStartX: 0,
-      dragStartY: 0,
-      dragStartCamX: 0,
-      dragStartCamZ: 0
-    };
-
-    const canvas = document.getElementById('atlasCanvas');
-    const ctx = canvas.getContext('2d');
-
-    function hexToRgb(hex) {
-      const n = parseInt((hex || '#65a30d').slice(1), 16);
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    }
-
-    function safeDrawAtlas() {
+    function saveServers(list) {
       try {
-        drawAtlas();
-      } catch (_) {
-        // Ignore transient canvas errors so UI actions stay responsive
-      }
-    }
-
-    function resizeAtlas() {
-      const rect = document.getElementById('mapViewport').getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(300, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      safeDrawAtlas();
-    }
-
-    function drawAtlas() {
-      const rect = document.getElementById('mapViewport').getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      if (!w || !h) return;
-
-      const scale = state.scale;
-      const step = scale < 0.2 ? 6 : scale < 0.55 ? 4 : 2;
-      const halfW = (w / 2) / scale;
-      const halfH = (h / 2) / scale;
-      const minX = state.centerX - halfW;
-      const maxX = state.centerX + halfW;
-      const minZ = state.centerZ - halfH;
-      const maxZ = state.centerZ + halfH;
-
-      ctx.fillStyle = '#040407';
-      ctx.fillRect(0, 0, w, h);
-
-      for (let py = 0; py < h; py += step) {
-        const bz = minZ + py / scale;
-        for (let px = 0; px < w; px += step) {
-          const bx = minX + px / scale;
-          const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
-          const tNorth = sampleTerrain(bx, bz - Math.max(4, step / scale), state.seedBig, state.edition);
-          const tWest = sampleTerrain(bx - Math.max(4, step / scale), bz, state.seedBig, state.edition);
-
-          const slope = ((tWest.height - t.height) + (tNorth.height - t.height)) * 0.045;
-          const shade = Math.max(-0.35, Math.min(0.35, slope));
-
-          const dimmed = state.highlightedBiome && t.biome.id !== state.highlightedBiome;
-          let [r, g, b] = hexToRgb(t.biome.color);
-
-          if (dimmed) {
-            r = Math.round(r * 0.22 + 10);
-            g = Math.round(g * 0.22 + 10);
-            b = Math.round(b * 0.22 + 18);
-          } else {
-            const tex = (noise2D(bx / 14, bz / 14, state.seedBig, 0x777n) - 0.5) * 18;
-            const depthFactor = t.biome.water ? Math.max(0.55, Math.min(1.0, t.height / 62)) : 1.0;
-            r = Math.max(0, Math.min(255, Math.round((r * depthFactor + tex) * (1 + shade))));
-            g = Math.max(0, Math.min(255, Math.round((g * depthFactor + tex) * (1 + shade))));
-            b = Math.max(0, Math.min(255, Math.round((b * depthFactor + tex) * (1 + shade))));
-          }
-
-          ctx.fillStyle = `rgb(${r},${g},${b})`;
-          ctx.fillRect(px, py, step + 0.6, step + 0.6);
-        }
-      }
-
-      if (document.getElementById('optSlime')?.checked) {
-        const cx0 = Math.floor(minX / 16);
-        const cx1 = Math.ceil(maxX / 16);
-        const cz0 = Math.floor(minZ / 16);
-        const cz1 = Math.ceil(maxZ / 16);
-        ctx.fillStyle = 'rgba(132, 204, 22, 0.36)';
-        for (let cx = cx0; cx <= cx1; cx++) {
-          for (let cz = cz0; cz <= cz1; cz++) {
-            if (isRealSlimeChunk64(cx, cz, state.seedBig)) {
-              const sx = (cx * 16 - minX) * scale;
-              const sz = (cz * 16 - minZ) * scale;
-              ctx.fillRect(sx, sz, 16 * scale, 16 * scale);
-            }
-          }
-        }
-      }
-
-      if (document.getElementById('optGrid')?.checked && scale >= 0.22) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        const startX = Math.floor(minX / 16) * 16;
-        const startZ = Math.floor(minZ / 16) * 16;
-        for (let bx = startX; bx <= maxX; bx += 16) {
-          const sx = (bx - minX) * scale;
-          ctx.moveTo(sx, 0);
-          ctx.lineTo(sx, h);
-        }
-        for (let bz = startZ; bz <= maxZ; bz += 16) {
-          const sz = (bz - minZ) * scale;
-          ctx.moveTo(0, sz);
-          ctx.lineTo(w, sz);
-        }
-        ctx.stroke();
-      }
-
-      drawRulers(w, h, minX, maxX, minZ, maxZ, scale);
-
-      state.visibleStructures = [];
-      if (document.getElementById('optStructures')?.checked) {
-        const rawStructs = getStructuresInRange(minX, maxX, minZ, maxZ, state.seedBig, state.edition);
-        for (const st of rawStructs) {
-          const sx = (st.x - minX) * scale;
-          const sz = (st.z - minZ) * scale;
-          if (sx < -24 || sx > w + 24 || sz < -24 || sz > h + 24) continue;
-          const item = { ...st, sx, sz };
-          state.visibleStructures.push(item);
-          drawStructureMarker(ctx, sx, sz, st.type);
-        }
-      }
-
-      for (const pin of state.pins) {
-        if (pin.seed !== state.seedStr) continue;
-        const px = (pin.x - minX) * scale;
-        const pz = (pin.z - minZ) * scale;
-        if (px < -20 || px > w + 20 || pz < -20 || pz > h + 20) continue;
-        drawPinMarker(ctx, px, pz, pin.name);
-      }
-
-      const spX = (state.spawn.x - minX) * scale;
-      const spZ = (state.spawn.z - minZ) * scale;
-      drawSpawnCompass(ctx, spX, spZ);
-
-      if (state.selectedPoint) {
-        const selX = (state.selectedPoint.x - minX) * scale;
-        const selZ = (state.selectedPoint.z - minZ) * scale;
-        ctx.strokeStyle = '#22d3ee';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(selX, selZ, 15, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    function drawRulers(w, h, minX, maxX, minZ, maxZ, scale) {
-      const stepBlocks = scale > 1.2 ? 100 : scale > 0.4 ? 250 : scale > 0.15 ? 500 : 1000;
-      ctx.fillStyle = 'rgba(5, 5, 8, 0.72)';
-      ctx.fillRect(0, 0, w, 18);
-      ctx.fillRect(0, 0, 46, h);
-
-      ctx.font = '600 10px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#94a3b8';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const firstX = Math.ceil(minX / stepBlocks) * stepBlocks;
-      for (let bx = firstX; bx <= maxX; bx += stepBlocks) {
-        const sx = (bx - minX) * scale;
-        if (sx > 50 && sx < w - 10) {
-          ctx.fillText(String(bx), sx, 9);
-        }
-      }
-
-      ctx.textAlign = 'right';
-      const firstZ = Math.ceil(minZ / stepBlocks) * stepBlocks;
-      for (let bz = firstZ; bz <= maxZ; bz += stepBlocks) {
-        const sz = (bz - minZ) * scale;
-        if (sz > 24 && sz < h - 10) {
-          ctx.fillText(String(bz), 42, sz);
-        }
-      }
-    }
-
-    function drawSpawnCompass(ctx, x, y) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = '#090910';
-      ctx.beginPath();
-      ctx.arc(0, 0, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#f59e0b';
-      ctx.stroke();
-
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.moveTo(0, -8);
-      ctx.lineTo(4, 0);
-      ctx.lineTo(-4, 0);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath();
-      ctx.moveTo(0, 8);
-      ctx.lineTo(4, 0);
-      ctx.lineTo(-4, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawStructureMarker(ctx, x, y, type) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = 'rgba(10, 10, 18, 0.88)';
-      ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (type === 'village') {
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.moveTo(0, -5);
-        ctx.lineTo(5, 0);
-        ctx.lineTo(3.5, 0);
-        ctx.lineTo(3.5, 4.5);
-        ctx.lineTo(-3.5, 4.5);
-        ctx.lineTo(-3.5, 0);
-        ctx.lineTo(-5, 0);
-        ctx.closePath();
-        ctx.fill();
-      } else if (type === 'trial') {
-        ctx.strokeStyle = '#fb923c';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.fillStyle = '#fb923c';
-        ctx.fillRect(-4, -4, 8, 8);
-      } else if (type === 'ancient') {
-        ctx.strokeStyle = '#22d3ee';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.fillStyle = '#22d3ee';
-        ctx.beginPath();
-        ctx.moveTo(0, -5.5);
-        ctx.lineTo(5, 0);
-        ctx.lineTo(0, 5.5);
-        ctx.lineTo(-5, 0);
-        ctx.closePath();
-        ctx.fill();
-      } else if (type === 'portal') {
-        ctx.strokeStyle = '#c084fc';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.strokeStyle = '#e879f9';
-        ctx.strokeRect(-3.5, -4.5, 7, 9);
-      } else if (type === 'outpost') {
-        ctx.strokeStyle = '#f87171';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.fillStyle = '#f87171';
-        ctx.fillRect(-1.5, -5, 3, 10);
-        ctx.fillRect(-4.5, -2, 9, 2.5);
-      } else {
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawPinMarker(ctx, x, y, name) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.moveTo(0, 2);
-      ctx.lineTo(-6, -8);
-      ctx.arc(0, -8, 6, Math.PI, 0, false);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#090910';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      if (name) {
-        ctx.font = '700 10px Cairo, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#fef08a';
-        ctx.fillText(name, 0, 13);
-      }
-      ctx.restore();
-    }
-
-    function applySeedChange() {
-      state.seedStr = document.getElementById('seedInput').value.trim() || '0';
-      state.seedBig = parseSeedToBigInt(state.seedStr);
-      state.edition = document.getElementById('editionSelect').value;
-      state.spawn = computeSpawnPoint(state.seedBig, state.edition);
-      state.centerX = state.spawn.x;
-      state.centerZ = state.spawn.z;
-      closeInspectCard();
-      safeDrawAtlas();
-      renderPins();
-    }
-
-    function goToSeedInput() {
-      applySeedChange();
-      showToast(`تم تحميل السيد: ${state.seedStr}`);
-    }
-
-    function randomSeed() {
-      const hi = BigInt(Math.floor(Math.random() * 0xffffffff));
-      const lo = BigInt(Math.floor(Math.random() * 0xffffffff));
-      let val = ((hi << 32n) | lo) & MASK_64;
-      if (val >= (1n << 63n)) val -= (1n << 64n);
-      const str = val.toString();
-      document.getElementById('seedInput').value = str;
-      applySeedChange();
-      showToast('تم توليد سيد 64-بت جديد');
-    }
-
-    function goToSpawn() {
-      state.centerX = state.spawn.x;
-      state.centerZ = state.spawn.z;
-      safeDrawAtlas();
-      showToast(`السباون: X ${state.spawn.x}, Y ${state.spawn.y}, Z ${state.spawn.z}`);
-    }
-
-    function resetCamera() {
-      state.scale = 0.35;
-      state.centerX = state.spawn.x;
-      state.centerZ = state.spawn.z;
-      safeDrawAtlas();
-      showToast('تمت إعادة ضبط الزوم');
-    }
-
-    function zoomAtCenter(factor) {
-      state.scale = Math.max(0.08, Math.min(4.5, state.scale * factor));
-      safeDrawAtlas();
-    }
-
-    function quickJump() {
-      const x = parseFloat(document.getElementById('quickX').value);
-      const z = parseFloat(document.getElementById('quickZ').value);
-      if (Number.isNaN(x) || Number.isNaN(z)) {
-        showToast('أدخل إحداثيات X و Z صحيحة');
-        return;
-      }
-      state.centerX = Math.round(x);
-      state.centerZ = Math.round(z);
-      toggleMenuDrawer();
-      safeDrawAtlas();
-      showToast(`انتقل إلى X: ${state.centerX}, Z: ${state.centerZ}`);
-    }
-
-    canvas.addEventListener('pointerdown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-
-      const hit = state.visibleStructures.find(st => Math.hypot(st.sx - px, st.sz - py) <= 15);
-      if (hit) {
-        selectWorldPoint(hit.x, hit.y, hit.z, hit.label);
-        return;
-      }
-
-      state.dragging = true;
-      state.dragStartX = e.clientX;
-      state.dragStartY = e.clientY;
-      state.dragStartCamX = state.centerX;
-      state.dragStartCamZ = state.centerZ;
-      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-
-    canvas.addEventListener('pointermove', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-
-      if (state.dragging) {
-        const dx = (e.clientX - state.dragStartX) / state.scale;
-        const dy = (e.clientY - state.dragStartY) / state.scale;
-        state.centerX = state.dragStartCamX - dx;
-        state.centerZ = state.dragStartCamZ - dy;
-        safeDrawAtlas();
-      }
-
-      const bx = Math.round(state.centerX + (px - rect.width / 2) / state.scale);
-      const bz = Math.round(state.centerZ + (py - rect.height / 2) / state.scale);
-      const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
-
-      state.hoverX = bx;
-      state.hoverY = t.height;
-      state.hoverZ = bz;
-
-      document.getElementById('liveBiomeName').textContent = t.biome.name;
-      document.getElementById('liveCoords').textContent = `X: ${bx} · Z: ${bz}`;
-    });
-
-    canvas.addEventListener('pointerup', (e) => {
-      if (!state.dragging) return;
-      const moved = Math.hypot(e.clientX - state.dragStartX, e.clientY - state.dragStartY);
-      state.dragging = false;
-      if (moved < 5) {
-        const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        const bx = Math.round(state.centerX + (px - rect.width / 2) / state.scale);
-        const bz = Math.round(state.centerZ + (py - rect.height / 2) / state.scale);
-        const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
-        selectWorldPoint(bx, t.height, bz, t.biome.name);
-      }
-    });
-
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      zoomAtCenter(e.deltaY < 0 ? 1.22 : 0.82);
-    }, { passive: false });
-
-    function selectWorldPoint(x, y, z, title) {
-      state.selectedPoint = { x, y, z, title };
-      safeDrawAtlas();
-
-      const dist = Math.round(Math.hypot(x - state.spawn.x, z - state.spawn.z));
-      document.getElementById('inspectTitle').textContent = title;
-      document.getElementById('inspectSub').textContent = `X: ${x}, Y: ${y}, Z: ${z}`;
-      document.getElementById('inspectMeta').textContent = `المسافة من السباون: ${dist} بلوك`;
-      document.getElementById('inspectCopyBtn').onclick = () => copyText(`/tp @s ${x} ${y} ${z}`, 'تم نسخ أمر /tp');
-      document.getElementById('inspectSavePinBtn').onclick = () => savePin(title, x, y, z);
-      document.getElementById('inspectCard').classList.remove('hidden');
-    }
-
-    function closeInspectCard() {
-      state.selectedPoint = null;
-      document.getElementById('inspectCard').classList.add('hidden');
-      safeDrawAtlas();
-    }
-
-    function copyLiveTp() {
-      copyText(`/tp @s ${state.hoverX} ${state.hoverY} ${state.hoverZ}`, 'تم نسخ /tp للموقع الحالي');
-    }
-
-    let activeSheet = null;
-
-    function openSheet(panelName) {
-      const sheet = document.getElementById('toolSheet');
-      if (!sheet) return;
-      if (activeSheet === panelName && !sheet.classList.contains('hidden')) {
-        closeToolSheet();
-        return;
-      }
-      activeSheet = panelName;
-      sheet.classList.remove('hidden');
-
-      const titles = {
-        biomes: 'المناطق الأحيائية (Biomes)',
-        finder: 'الباحث عن المعالم (Finder)',
-        settings: 'إعدادات الخريطة',
-        pins: 'العلامات والسيدات المختارة'
-      };
-      document.getElementById('sheetTitle').textContent = titles[panelName] || 'الأداة';
-
-      document.querySelectorAll('.sheet-panel').forEach(p => p.classList.add('hidden'));
-      const targetPanel = document.getElementById(`panel-${panelName}`);
-      if (targetPanel) targetPanel.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.classList.remove('bg-purple-600/25', 'text-cyan-300');
-        btn.classList.add('text-slate-300');
-      });
-      const activeBtn = document.getElementById(`nav-${panelName}`);
-      if (activeBtn) {
-        activeBtn.classList.remove('text-slate-300');
-        activeBtn.classList.add('bg-purple-600/25', 'text-cyan-300');
-      }
-
-      if (panelName === 'biomes') renderBiomeButtons();
-      if (panelName === 'pins') {
-        renderPins();
-        renderCuratedSeeds();
-      }
-    }
-
-    function closeToolSheet() {
-      activeSheet = null;
-      const sheet = document.getElementById('toolSheet');
-      if (sheet) sheet.classList.add('hidden');
-      document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.classList.remove('bg-purple-600/25', 'text-cyan-300');
-        btn.classList.add('text-slate-300');
-      });
-    }
-
-    function toggleMenuDrawer() {
-      const drawer = document.getElementById('menuDrawer');
-      if (drawer) drawer.classList.toggle('hidden');
-    }
-
-    function renderBiomePreviewSvg(biomeId) {
-      const map = {
-        deep_ocean: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#0f2347"/><path d="M0 14 Q9 10 18 14 T36 14 V24 H0 Z" fill="#1d4ed8"/></svg>',
-        ocean: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1d4ed8"/><path d="M2 10 Q9 7 16 10 T30 10 M6 16 Q13 13 20 16 T34 16" stroke="#93c5fd" stroke-width="1.6" fill="none"/></svg>',
-        river: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#3f6212"/><path d="M9 0 C5 8, 17 14, 11 24 L21 24 C27 14, 15 8, 19 0 Z" fill="#38bdf8"/></svg>',
-        beach: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#eab308"/><path d="M0 16 Q18 12 36 17 V24 H0 Z" fill="#2563eb"/></svg>',
-        plains: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="15" fill="#1e293b"/><rect y="15" width="36" height="9" fill="#65a30d"/></svg>',
-        forest: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#14532d"/><polygon points="11,4 5,15 17,15" fill="#22c55e"/><polygon points="24,7 19,16 29,16" fill="#16a34a"/></svg>',
-        birch: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1e3a2f"/><rect x="10" y="4" width="4" height="20" fill="#f8fafc"/><circle cx="12" cy="7" r="6" fill="#86efac"/></svg>',
-        dark_forest: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#091f13"/><circle cx="12" cy="11" r="7" fill="#14532d"/><circle cx="23" cy="12" r="7" fill="#166534"/></svg>',
-        cherry: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#2b1629"/><circle cx="18" cy="10" r="7.5" fill="#f472b6"/><circle cx="12" cy="12" r="5" fill="#fbcfe8"/><circle cx="24" cy="12" r="5" fill="#ec4899"/></svg>',
-        taiga: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#0f3d3e"/><polygon points="12,4 6,14 18,14" fill="#0d9488"/><polygon points="24,6 19,16 29,16" fill="#14b8a6"/></svg>',
-        snowy: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="14" fill="#1e293b"/><rect y="14" width="36" height="10" fill="#f1f5f9"/></svg>',
-        peaks: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#1e293b"/><polygon points="14,3 3,24 25,24" fill="#64748b"/><polygon points="14,3 10,11 18,11" fill="#f8fafc"/></svg>',
-        desert: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#eab308"/><path d="M0 15 Q12 10 24 15 T36 14 V24 H0 Z" fill="#ca8a04"/></svg>',
-        savanna: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#3f6212"/><rect y="16" width="36" height="8" fill="#a3e635"/></svg>',
-        badlands: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect y="0" width="36" height="8" fill="#ea580c"/><rect y="8" width="36" height="8" fill="#f8fafc"/><rect y="16" width="36" height="8" fill="#9a3412"/></svg>',
-        jungle: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#064e3b"/><circle cx="11" cy="11" r="7" fill="#10b981"/><circle cx="23" cy="11" r="7" fill="#059669"/></svg>',
-        mushroom: '<svg viewBox="0 0 36 24" class="w-8 h-6 rounded-lg shrink-0 border border-white/15"><rect width="36" height="24" fill="#2e1065"/><path d="M7 13 C7 5, 29 5, 29 13 Z" fill="#c084fc"/></svg>'
-      };
-      return map[biomeId] || '';
-    }
-
-    function renderBiomeButtons() {
-      const grid = document.getElementById('biomeGrid');
-      if (!grid) return;
-      grid.innerHTML = BIOMES.map(b => {
-        const active = state.highlightedBiome === b.id;
-        return `
-          <button type="button" onclick="setHighlightedBiome('${b.id}')"
-            class="flex items-center gap-2.5 p-2 rounded-xl border text-right transition cursor-pointer ${active ? 'border-cyan-400 bg-cyan-500/20 text-white font-bold' : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'}">
-            ${renderBiomePreviewSvg(b.id)}
-            <span class="truncate">${b.name}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function setHighlightedBiome(biomeId) {
-      state.highlightedBiome = state.highlightedBiome === biomeId ? null : biomeId;
-      renderBiomeButtons();
-      safeDrawAtlas();
-    }
-
-    function findNearest(type) {
-      const radius = 3200;
-      const candidates = getStructuresInRange(
-        state.centerX - radius,
-        state.centerX + radius,
-        state.centerZ - radius,
-        state.centerZ + radius,
-        state.seedBig,
-        state.edition
-      ).filter(s => s.type === type);
-
-      if (!candidates.length) {
-        document.getElementById('finderResult').textContent = 'لم يتم العثور على هذا المعلم ضمن 3200 بلوك.';
-        return;
-      }
-
-      candidates.sort((a, b) => Math.hypot(a.x - state.centerX, a.z - state.centerZ) - Math.hypot(b.x - state.centerX, b.z - state.centerZ));
-      const best = candidates[0];
-      const dist = Math.round(Math.hypot(best.x - state.centerX, best.z - state.centerZ));
-      state.centerX = best.x;
-      state.centerZ = best.z;
-      state.scale = Math.max(state.scale, 0.55);
-      safeDrawAtlas();
-      selectWorldPoint(best.x, best.y, best.z, best.label);
-      document.getElementById('finderResult').textContent = `أقرب ${best.label}: X ${best.x}, Y ${best.y}, Z ${best.z} (${dist} بلوك)`;
-    }
-
-    function savePinsSafe() {
-      try {
-        localStorage.setItem('karina_atlas_pins', JSON.stringify(state.pins));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
       } catch (_) {}
     }
 
-    function savePin(name, x, y, z) {
-      state.pins.unshift({
-        id: Date.now(),
-        seed: state.seedStr,
-        name,
-        x,
-        y,
-        z
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const isSelected = btn.dataset.cat === cat;
+        btn.className = isSelected
+          ? 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-md shadow-purple-600/25 transition cursor-pointer'
+          : 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer';
       });
-      savePinsSafe();
-      renderPins();
-      showToast('تم حفظ العلامة');
+      renderServers();
     }
 
-    function addPinAtCente
-          function addPinAtCenter() {
-      const bx = Math.round(state.centerX);
-      const bz = Math.round(state.centerZ);
-      const t = sampleTerrain(bx, bz, state.seedBig, state.edition);
-      savePin(t.biome.name, bx, t.height, bz);
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function deletePin(id) {
-      state.pins = state.pins.filter(p => p.id !== id);
-      savePinsSafe();
-      renderPins();
-    }
+    function renderServers() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const all = loadServers();
 
-    function renderPins() {
-      const list = document.getElementById('pinsList');
-      if (!list) return;
-      const mine = state.pins.filter(p => p.seed === state.seedStr);
-      if (!mine.length) {
-        list.innerHTML = `<div class="text-slate-500 text-[11px]">لا توجد علامات محفوظة لهذا السيد بعد.</div>`;
+      const filtered = all.filter(s => {
+        const matchCat = activeCategory === 'ALL' || s.category === activeCategory;
+        const matchQuery = !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.ip.toLowerCase().includes(q) ||
+          s.edition.toLowerCase().includes(q) ||
+          s.category.toLowerCase().includes(q) ||
+          s.desc.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById('serversCount').textContent = `عرض ${filtered.length} سيرفر`;
+      const grid = document.getElementById('serversGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">
+            <div class="text-2xl">🔎</div>
+            <div class="font-bold text-white">لا توجد سيرفرات مطابقة لبحثك</div>
+            <div class="text-xs text-slate-400">جرّب تغيير الفلتر أو البحث بكلمة أخرى.</div>
+          </div>
+        `;
         return;
       }
-      list.innerHTML = mine.map(p => `
-        <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-          <button type="button" onclick="state.centerX=${p.x};state.centerZ=${p.z};safeDrawAtlas();selectWorldPoint(${p.x},${p.y},${p.z},'${p.name}')" class="text-right truncate flex-1 cursor-pointer">
-            <div class="font-bold text-white truncate">${p.name}</div>
-            <div class="font-mono text-[11px] text-cyan-300">X: ${p.x}, Y: ${p.y}, Z: ${p.z}</div>
-          </button>
-          <button type="button" onclick="copyText('/tp @s ${p.x} ${p.y} ${p.z}', 'تم نسخ /tp')" class="px-2 py-1 rounded-lg bg-purple-600/30 text-purple-200 font-mono text-[11px] cursor-pointer">/tp</button>
-          <button type="button" onclick="deletePin(${p.id})" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-300 font-bold text-[11px] cursor-pointer">✕</button>
-        </div>
-      `).join('');
-    }
 
-    function renderCuratedSeeds() {
-      const box = document.getElementById('curatedSeedsList');
-      if (!box) return;
-      box.innerHTML = CURATED_SEEDS.map(item => `
-        <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-          <div class="truncate">
-            <div class="font-bold text-white truncate">${item.title}</div>
-            <div class="font-mono text-[11px] text-slate-400 truncate">${item.seed} · ${item.edition}</div>
+      grid.innerHTML = filtered.map(s => `
+        <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-black text-white">${escapeHtml(s.name)}</h3>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-300 border border-purple-400/25 shrink-0">
+                ${escapeHtml(s.badge || s.category)}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <span class="px-2.5 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 font-bold">
+                ${escapeHtml(s.edition)}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-white/5 text-slate-300 border border-white/10 font-mono">
+                ${escapeHtml(s.port || s.category)}
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              ${escapeHtml(s.desc)}
+            </p>
           </div>
-          <button type="button" onclick="document.getElementById('seedInput').value='${item.seed}';document.getElementById('editionSelect').value='${item.edition}';applySeedChange();closeToolSheet();"
-            class="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold shrink-0 transition cursor-pointer">
-            تحميل
-          </button>
-        </div>
+
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <code class="text-xs font-mono text-cyan-300 bg-black/60 px-3 py-2 rounded-xl border border-white/10 truncate flex-1">
+              ${escapeHtml(s.ip)}
+            </code>
+            <button type="button" onclick="copyIp('${escapeHtml(s.ip)}', '${escapeHtml(s.name)}')"
+              class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold shrink-0 transition cursor-pointer">
+              نسخ IP
+            </button>
+          </div>
+        </article>
       `).join('');
     }
 
-    function exportAtlasPNG() {
-      safeDrawAtlas();
-      const link = document.createElement('a');
-      link.download = `karina-atlas-${state.seedStr}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('تم تصدير صورة PNG');
-    }
-
-    function copyText(text, msg) {
+    function copyIp(ip, name) {
+      const msg = `تم نسخ IP سيرفر ${name}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        navigator.clipboard.writeText(ip).then(() => showToast(msg)).catch(() => fallbackCopy(ip, msg));
       } else {
-        fallbackCopy(text, msg);
+        fallbackCopy(ip, msg);
       }
     }
 
@@ -1210,7 +356,7 @@
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      try { document.execCommand('copy'); } catch (_) {}
       document.body.removeChild(ta);
       showToast(msg);
     }
@@ -1218,22 +364,57 @@
     let toastTimer;
     function showToast(msg) {
       const el = document.getElementById('toast');
-      if (!el) return;
-      document.getElementById('toastMsg').textContent = msg;
-      el.classList.remove('opacity-0', '-translate-y-2');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-3');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        el.classList.add('opacity-0', '-translate-y-2');
+        el.classList.add('opacity-0', '-translate-y-3');
       }, 2000);
     }
 
-    window.addEventListener('resize', resizeAtlas);
-    try {
-      state.spawn = computeSpawnPoint(state.seedBig, state.edition);
-      state.centerX = state.spawn.x;
-      state.centerZ = state.spawn.z;
-    } catch (_) {}
-    resizeAtlas();
+    function openAddModal() {
+      document.getElementById('addModal').classList.remove('hidden');
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').classList.add('hidden');
+    }
+
+    function handleAddServer(e) {
+      e.preventDefault();
+      const name = document.getElementById('srvName').value.trim();
+      const ip = document.getElementById('srvIp').value.trim();
+      const edition = document.getElementById('srvEdition').value.trim() || 'Java & Bedrock';
+      const category = document.getElementById('srvCategory').value;
+      const desc = document.getElementById('srvDesc').value.trim() || 'سيرفر ماينكرافت مضاف يدوياً.';
+
+      if (!name || !ip) return;
+
+      const list = loadServers();
+      list.unshift({
+        id: String(Date.now()),
+        name,
+        ip,
+        port: category,
+        edition,
+        category,
+        badge: category,
+        desc
+      });
+      saveServers(list);
+      e.target.reset();
+      closeAddModal();
+      renderServers();
+      showToast(`تمت إضافة ${name}`);
+    }
+
+    function resetCustomServers() {
+      localStorage.removeItem(STORAGE_KEY);
+      setCategory('ALL');
+      showToast('تمت استعادة القائمة الافتراضية');
+    }
+
+    renderServers();
   </script>
 </body>
 </html>
