@@ -260,13 +260,23 @@
     const MASK_64 = (1n << 64n) - 1n;
     const MASK_48 = (1n << 48n) - 1n;
 
+    function toBigIntSafe(v) {
+      if (typeof v === 'bigint') return v & MASK_64;
+      const n = Math.trunc(Number(v) || 0);
+      return BigInt(n) & MASK_64;
+    }
+
     function parseSeedToBigInt(input) {
       const raw = String(input ?? '').trim();
       if (!raw) return 0n;
       if (/^-?\d+$/.test(raw)) {
-        let val = BigInt(raw) & MASK_64;
-        if (val >= (1n << 63n)) val -= (1n << 64n);
-        return val;
+        try {
+          let val = BigInt(raw) & MASK_64;
+          if (val >= (1n << 63n)) val -= (1n << 64n);
+          return val;
+        } catch (_) {
+          return 0n;
+        }
       }
       let h = 0;
       for (let i = 0; i < raw.length; i++) {
@@ -276,14 +286,16 @@
     }
 
     function splitMix64(x) {
-      let z = (x + 0x9e3779b97f4a7c15n) & MASK_64;
+      let z = (toBigIntSafe(x) + 0x9e3779b97f4a7c15n) & MASK_64;
       z = ((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n) & MASK_64;
       z = ((z ^ (z >> 27n)) * 0x94d049bb133111ebn) & MASK_64;
       return z ^ (z >> 31n);
     }
 
     function rotl64(x, k) {
-      return ((x << k) | (x >> (64n - k))) & MASK_64;
+      const bx = toBigIntSafe(x);
+      const bk = BigInt(k);
+      return ((bx << bk) | (bx >> (64n - bk))) & MASK_64;
     }
 
     function createXoroshiro128(seedBig) {
@@ -304,10 +316,11 @@
     }
 
     function isRealSlimeChunk64(chunkX, chunkZ, seedBig) {
-      const cx = BigInt(chunkX);
-      const cz = BigInt(chunkZ);
+      const cx = toBigIntSafe(chunkX);
+      const cz = toBigIntSafe(chunkZ);
+      const sb = toBigIntSafe(seedBig);
       const term = (
-        seedBig +
+        sb +
         cx * cx * 0x4c1906n +
         cx * 0x5ac0dbn +
         cz * cz * 0x4307a7n +
@@ -320,18 +333,20 @@
     }
 
     function seedHash2D(ix, iz, seedBig, saltBig) {
-      const x = BigInt(ix);
-      const z = BigInt(iz);
-      let h = (seedBig ^ saltBig ^ (x * 0xd6e8feb86659fd93n) ^ (z * 0xa5a3564e27f8862dn)) & MASK_64;
+      const x = toBigIntSafe(ix);
+      const z = toBigIntSafe(iz);
+      const sb = toBigIntSafe(seedBig);
+      const sl = toBigIntSafe(saltBig);
+      let h = (sb ^ sl ^ (x * 0xd6e8feb86659fd93n) ^ (z * 0xa5a3564e27f8862dn)) & MASK_64;
       h = splitMix64(h);
       return Number(h & 0xffffffffn) / 4294967296.0;
     }
 
     function noise2D(x, z, seedBig, saltBig) {
-      const xi = Math.floor(x);
-      const zi = Math.floor(z);
-      const xf = x - xi;
-      const zf = z - zi;
+      const xi = Math.floor(Number(x) || 0);
+      const zi = Math.floor(Number(z) || 0);
+      const xf = (Number(x) || 0) - xi;
+      const zf = (Number(z) || 0) - zi;
       const u = xf * xf * (3 - 2 * xf);
       const v = zf * zf * (3 - 2 * zf);
 
@@ -350,8 +365,9 @@
       let amp = 0.5;
       let freq = 1.0;
       let norm = 0;
+      const baseSalt = toBigIntSafe(saltBig);
       for (let i = 0; i < octaves; i++) {
-        sum += amp * noise2D(x * freq, z * freq, seedBig, saltBig + BigInt(i * 7919));
+        sum += amp * noise2D(x * freq, z * freq, seedBig, (baseSalt + BigInt(i * 7919)) & MASK_64);
         norm += amp;
         amp *= 0.5;
         freq *= 2.02;
@@ -382,15 +398,18 @@
     const BIOME_MAP = Object.fromEntries(BIOMES.map(b => [b.id, b]));
 
     function getEffectiveSeed(seedBig, edition) {
-      return edition === 'Bedrock' ? ((seedBig ^ 0x424544524f434bn) & MASK_64) : seedBig;
+      const sb = toBigIntSafe(seedBig);
+      return edition === 'Bedrock' ? ((sb ^ 0x424544524f434bn) & MASK_64) : sb;
     }
 
     function sampleTerrain(bx, bz, seedBig, edition) {
       const s = getEffectiveSeed(seedBig, edition);
-      const cont = fbm2D(bx / 520, bz / 520, s, 0x101n, 4);
-      const temp = fbm2D(bx / 380 + 17.3, bz / 380 - 29.1, s, 0x202n, 3);
-      const humid = fbm2D(bx / 340 - 41.7, bz / 340 + 13.8, s, 0x303n, 3);
-      const riverRaw = fbm2D(bx / 260 + 9.4, bz / 260 + 63.2, s, 0x404n, 3);
+      const x = Number(bx) || 0;
+      const z = Number(bz) || 0;
+      const cont = fbm2D(x / 520, z / 520, s, 0x101n, 4);
+      const temp = fbm2D(x / 380 + 17.3, z / 380 - 29.1, s, 0x202n, 3);
+      const humid = fbm2D(x / 340 - 41.7, z / 340 + 13.8, s, 0x303n, 3);
+      const riverRaw = fbm2D(x / 260 + 9.4, z / 260 + 63.2, s, 0x404n, 3);
       const riverDist = Math.abs(riverRaw - 0.5);
 
       let biomeId = 'plains';
@@ -438,7 +457,6 @@
     }
 
     function computeSpawnPoint(seedBig, edition) {
-      const s = getEffectiveSeed(seedBig, edition);
       for (let r = 0; r <= 256; r += 16) {
         for (let a = 0; a < 8; a++) {
           const ang = (a * Math.PI) / 4;
@@ -465,7 +483,7 @@
 
       for (let gx = gx0; gx <= gx1; gx++) {
         for (let gz = gz0; gz <= gz1; gz++) {
-          const rng = createXoroshiro128((s ^ (BigInt(gx) * 0x9e3779b9n) ^ (BigInt(gz) * 0x85ebca6bn)) & MASK_64);
+          const rng = createXoroshiro128((s ^ (toBigIntSafe(gx) * 0x9e3779b9n) ^ (toBigIntSafe(gz) * 0x85ebca6bn)) & MASK_64);
           const ox = Math.round((rng.nextFloat() - 0.5) * cell * 0.72);
           const oz = Math.round((rng.nextFloat() - 0.5) * cell * 0.72);
           const wx = gx * cell + ox;
@@ -1118,18 +1136,4 @@
             <div class="font-mono text-[11px] text-cyan-300">X: ${p.x}, Y: ${p.y}, Z: ${p.z}</div>
           </button>
           <button onclick="copyText('/tp @s ${p.x} ${p.y} ${p.z}', 'تم نسخ /tp')" class="px-2 py-1 rounded-lg bg-purple-600/30 text-purple-200 font-mono text-[11px]">/tp</button>
-          <button onclick="deletePin(${p.id})" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-300 font-bold text-[11px]">✕</button>
-        </div>
-      `).join('');
-    }
-
-    function renderCuratedSeeds() {
-      const box = document.getElementById('curatedSeedsList');
-      if (!box) return;
-      box.innerHTML = CURATED_SEEDS.map(item => `
-        <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-          <div class="truncate">
-            <div class="font-bold text-white truncate">${item.title}</div>
-            <div class="font-mono text-[11px] text-slate-400 truncate">${item.seed} · ${item.edition}</div>
-          </div>
-          <button 
+          <button onclick="deletePin(${p.id})" class="px-2 py-1 rounded-lg bg-red-500/20 text-red-300 fo
