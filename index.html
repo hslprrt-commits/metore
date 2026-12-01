@@ -62,20 +62,36 @@
           ★
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-black text-zinc-100 tracking-wide">metore</h1>
-          <p class="text-[11px] text-zinc-400">تقييم وشرح مباشر من داخل metore</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-black text-zinc-100 tracking-wide">metore</h1>
+            <span id="dbStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-[#18181b] text-zinc-400 border border-zinc-800">محلي</span>
+          </div>
+          <p class="text-[11px] text-zinc-400">كشف تلقائي · فلترة محتوى · شروحات · JSON · Supabase</p>
         </div>
       </div>
 
-      <!-- Page Switcher + Add -->
-      <div class="flex items-center gap-2">
+      <!-- Page Switcher + Tools + Add -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <button type="button" id="tabMain" onclick="switchPage('main')"
           class="px-3 py-2 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer">
-          الرئيسية
+          الأصلي
         </button>
         <button type="button" id="tabCracked" onclick="switchPage('cracked')"
           class="px-3 py-2 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">
-          صفحة الكراك
+          الكراك
+        </button>
+        <button type="button" onclick="exportServersJson()"
+          class="px-2.5 py-2 rounded-xl text-xs font-bold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">
+          تصدير JSON
+        </button>
+        <button type="button" onclick="triggerImportJson()"
+          class="px-2.5 py-2 rounded-xl text-xs font-bold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">
+          استيراد JSON
+        </button>
+        <input id="importJsonInput" type="file" accept="application/json,.json" onchange="handleImportJsonFile(event)" class="hidden" />
+        <button type="button" onclick="openDbModal()"
+          class="px-2.5 py-2 rounded-xl text-xs font-bold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">
+          Supabase
         </button>
         <button type="button" onclick="openAddModal()"
           class="px-3.5 py-2 rounded-xl bg-zinc-300 hover:bg-zinc-200 text-zinc-950 text-xs sm:text-sm font-extrabold transition cursor-pointer">
@@ -133,6 +149,12 @@
         <button type="button" onclick="closeRateModal()" class="text-zinc-400 hover:text-zinc-100 font-bold cursor-pointer">✕</button>
       </div>
 
+      <!-- Alert Notice Before Sending -->
+      <div id="rateAlertBanner" class="bg-[#18181b] border border-zinc-600/70 text-zinc-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold flex items-center justify-between gap-2">
+        <span>تنبيه: لازم ترسل تقييمك</span>
+        <span class="text-amber-400 text-sm">★</span>
+      </div>
+
       <form onsubmit="submitReviewModal(event)" class="space-y-3 text-xs sm:text-sm">
         <div>
           <label class="block text-zinc-300 font-bold mb-1.5">اختر النجوم</label>
@@ -157,6 +179,54 @@
     </div>
   </div>
 
+  <!-- All Reviews Modal -->
+  <div id="reviewsModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-12 sm:pt-16 p-4" onclick="if(event.target===this) closeReviewsModal()">
+    <div class="w-full max-w-md surface rounded-3xl p-5 space-y-4 border-zinc-600/70 max-h-[82vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-zinc-800 pb-3">
+        <div>
+          <h3 class="text-sm font-black text-zinc-100">جميع شروحات التقييم</h3>
+          <p id="reviewsModalServerName" class="text-xs text-zinc-400 mt-0.5">اسم السيرفر</p>
+        </div>
+        <button type="button" onclick="closeReviewsModal()" class="text-zinc-400 hover:text-zinc-100 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="reviewsModalList" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Supabase Connection Modal -->
+  <div id="dbModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-12 sm:pt-16 p-4" onclick="if(event.target===this) closeDbModal()">
+    <div class="w-full max-w-md surface rounded-3xl p-5 space-y-4 border-zinc-600/70">
+      <div class="flex items-start justify-between gap-2 border-b border-zinc-800 pb-3">
+        <div>
+          <h3 class="text-sm font-black text-zinc-100">ربط قاعدة بيانات Supabase</h3>
+          <p class="text-[11px] text-zinc-400 mt-0.5">الجدول المطلوب: <code class="font-mono text-zinc-200">metore_servers</code> (أعمدة: <code class="font-mono text-zinc-200">id text primary key, data jsonb</code>)</p>
+        </div>
+        <button type="button" onclick="closeDbModal()" class="text-zinc-400 hover:text-zinc-100 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="saveSupabaseConfig(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block text-zinc-300 font-bold mb-1">Project URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co"
+            class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 font-mono text-xs text-zinc-100 outline-none" />
+        </div>
+        <div>
+          <label class="block text-zinc-300 font-bold mb-1">Anon Key</label>
+          <input id="sbKeyInput" type="password" placeholder="eyJhbGciOi..."
+            class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 font-mono text-xs text-zinc-100 outline-none" />
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-zinc-300 hover:bg-zinc-200 text-zinc-950 font-extrabold text-xs cursor-pointer transition">
+            حفظ ومزامنة
+          </button>
+          <button type="button" onclick="disconnectSupabase()" class="px-3 py-2.5 rounded-xl bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 font-bold text-xs cursor-pointer transition">
+            فصل
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Add Modal -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-10 sm:pt-14 p-4" onclick="if(event.target===this) closeAddModal()">
     <div class="w-full max-w-md surface rounded-3xl p-5 space-y-4 border-zinc-600/70 max-h-[88vh] overflow-y-auto">
@@ -168,29 +238,37 @@
       <form onsubmit="handleAddServer(event)" class="space-y-3 text-xs sm:text-sm">
         <div>
           <label class="block text-zinc-300 font-bold mb-1">اسم السيرفر</label>
-          <input id="srvName" type="text" required placeholder="مثال: Karina SMP"
+          <input id="srvName" type="text" required placeholder="مثال: PikaNetwork أو Hypixel"
+            oninput="syncAutoDetectionPreview()"
             class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 text-zinc-100 outline-none" />
         </div>
 
         <div>
           <label class="block text-zinc-300 font-bold mb-1">عنوان الدخول (IP)</label>
-          <input id="srvIp" type="text" required placeholder="مثال: play.example.com"
+          <input id="srvIp" type="text" required placeholder="مثال: play.pika-network.net"
+            oninput="syncAutoDetectionPreview()"
             class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 font-mono text-zinc-200 outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-zinc-300 font-bold mb-1">القسم</label>
+            <label class="block text-zinc-300 font-bold mb-1">اكتشاف النوع</label>
             <select id="srvSection" class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-2.5 text-zinc-100 outline-none">
-              <option value="main">الرئيسية</option>
-              <option value="cracked">صفحة الكراك</option>
+              <option value="auto">كشف تلقائي (كراك / أصلي)</option>
+              <option value="main">أصلي (الرئيسية)</option>
+              <option value="cracked">كراك (صفحة الكراك)</option>
             </select>
           </div>
           <div>
             <label class="block text-zinc-300 font-bold mb-1">النمط</label>
             <input id="srvCategory" type="text" value="SMP"
+              oninput="syncAutoDetectionPreview()"
               class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 text-zinc-100 outline-none" />
           </div>
+        </div>
+
+        <div id="autoDetectHint" class="text-[11px] text-zinc-400 bg-[#0b0b0e] border border-zinc-800 rounded-xl px-3 py-2">
+          النظام التلقائي: يكتشف السيرفر ويضعه في قسم <span class="text-zinc-200 font-bold">الأصلي</span> أو <span class="text-zinc-200 font-bold">الكراك</span> تلقائياً.
         </div>
 
         <!-- Upload Animated Image From Device Files -->
@@ -212,7 +290,8 @@
 
         <div>
           <label class="block text-zinc-300 font-bold mb-1">وصف مختصر</label>
-          <input id="srvDesc" type="text" placeholder="مميزات السيرفر، الاستقرار، الأنماط..."
+          <input id="srvDesc" type="text" placeholder="مميزات السيرفر، كراك أو أصلي، الأنماط..."
+            oninput="syncAutoDetectionPreview()"
             class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 text-zinc-100 outline-none" />
         </div>
 
@@ -304,16 +383,139 @@
       }
     ];
 
-    const STORAGE_KEY = 'metore_servers_v4';
+    const STORAGE_KEY = 'metore_servers_v9';
+    const SB_CONFIG_KEY = 'metore_supabase_cfg_v1';
+    const SB_TABLE = 'metore_servers';
+
     let currentPage = 'main';
     let activeStarFilter = 'ALL';
     let pendingRateServerId = null;
-    let pendingRateStars = 5;
+    let pendingRateStars = 0;
     let selectedGifDataUrl = '';
+
+    const BLOCKED_EXPLICIT_PATTERNS = [
+      /\bporn(?:ography|hub|ographic)?\b/i,
+      /\bxxx\b/i,
+      /\bnsfw\b/i,
+      /\bhentai\b/i,
+      /\berotic(?:a)?\b/i,
+      /\bnude(?:s)?\b/i,
+      /\bsex(?:ual|y)?\b/i,
+      /\bcamgirl\b/i,
+      /\bonlyfans\b/i,
+      /إباح/i,
+      /اباح/i,
+      /سكس/i,
+      /بورن/i,
+      /عاري/i,
+      /عراة/i,
+      /مخل/i,
+      /جنس/i
+    ];
+
+    function containsExplicitContent(text) {
+      const normalized = String(text || '')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .toLowerCase();
+      if (!normalized.trim()) return false;
+      return BLOCKED_EXPLICIT_PATTERNS.some(rx => rx.test(normalized));
+    }
+
+    function sanitizeServersList(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList
+        .filter(item => {
+          if (!item || typeof item !== 'object') return false;
+          const combined = `${item.name || ''} ${item.ip || ''} ${item.category || ''} ${item.desc || ''}`;
+          return !containsExplicitContent(combined);
+        })
+        .map(item => {
+          const cleanReviews = Array.isArray(item.reviews)
+            ? item.reviews.filter(r => r && !containsExplicitContent(r.note))
+            : [];
+          return {
+            id: String(item.id || Date.now()),
+            section: item.section === 'cracked' ? 'cracked' : 'main',
+            name: String(item.name || '').trim(),
+            ip: String(item.ip || '').trim(),
+            category: String(item.category || 'SMP').trim(),
+            ratingSum: Number(item.ratingSum) || 0,
+            ratingCount: Number(item.ratingCount) || 0,
+            reviews: cleanReviews,
+            gifData: isSafeImageData(item.gifData) ? item.gifData : '',
+            desc: String(item.desc || '').trim()
+          };
+        })
+        .filter(item => item.name && item.ip);
+    }
+
+    function detectServerType(name, ip, category, desc) {
+      const combined = `${name || ''} ${ip || ''} ${category || ''} ${desc || ''}`.toLowerCase();
+
+      const crackedKeywords = [
+        'cracked', 'crack', 'كراك', 'مكرك', 'offline', 'non-premium', 'non premium',
+        'pirated', 'jartex', 'pika-network', 'pikanetwork', 'blocksmc', 'herobrine',
+        'mushmc', 'mineberry', 'mineland', 'zeqa'
+      ];
+
+      const premiumKeywords = [
+        'premium', 'أصلي', 'اصلي', 'online-mode', 'online mode', 'hypixel',
+        'mineplex', 'cubecraft', 'hive', 'crossplay'
+      ];
+
+      const hasCracked = crackedKeywords.some(k => combined.includes(k));
+      const hasPremium = premiumKeywords.some(k => combined.includes(k));
+
+      if (hasCracked && !hasPremium) return 'cracked';
+      if (hasPremium && !hasCracked) return 'main';
+      if (hasCracked) return 'cracked';
+      return 'main';
+    }
+
+    function syncAutoDetectionPreview() {
+      const name = document.getElementById('srvName')?.value || '';
+      const ip = document.getElementById('srvIp')?.value || '';
+      const cat = document.getElementById('srvCategory')?.value || '';
+      const desc = document.getElementById('srvDesc')?.value || '';
+      const detected = detectServerType(name, ip, cat, desc);
+      const label = detected === 'cracked' ? 'الكراك (صفحة الكراك)' : 'الأصلي (الرئيسية)';
+      const hint = document.getElementById('autoDetectHint');
+      if (hint) {
+        hint.innerHTML = `النتيجة التلقائية للبيانات الحالية: <span class="text-zinc-100 font-extrabold">${label}</span>`;
+      }
+    }
+
+    function redetectServerNow(serverId) {
+      const list = loadServers();
+      const target = list.find(item => String(item.id) === String(serverId));
+      if (!target) return;
+
+      const detected = detectServerType(target.name, target.ip, target.category, target.desc);
+      target.section = detected;
+      saveServers(list);
+      switchPage(detected);
+      showToast(`تم تصنيف ${target.name} كـ ${detected === 'cracked' ? 'كراك' : 'أصلي'}`);
+    }
+
+    function deleteServerById(serverId) {
+      const list = loadServers();
+      const target = list.find(item => String(item.id) === String(serverId));
+      const filtered = list.filter(item => String(item.id) !== String(serverId));
+      saveServers(filtered, { deletedId: String(serverId) });
+      renderServers();
+      showToast(`تم حذف ${target ? target.name : 'السيرفر'}`);
+    }
 
     function handleGifFileChange(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+
+      if (containsExplicitContent(file.name)) {
+        e.target.value = '';
+        clearSelectedGif();
+        showToast('تم حظر ومسح الملف لاحتوائه على اسم غير لائق');
+        return;
+      }
 
       if (!file.type.startsWith('image/')) {
         showToast('اختر ملف صورة متحركة صالح');
@@ -349,18 +551,222 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return [...DEFAULT_SERVERS];
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_SERVERS];
+        const cleaned = sanitizeServersList(parsed);
+        if (Array.isArray(parsed) && cleaned.length !== parsed.length) {
+          saveServers(cleaned, { skipCloud: true });
+        }
+        return cleaned.length ? cleaned : [...DEFAULT_SERVERS];
       } catch (_) {
         return [...DEFAULT_SERVERS];
       }
     }
 
-    function saveServers(list) {
+    function saveServers(list, opts = {}) {
+      const cleaned = sanitizeServersList(list);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
       } catch (_) {
         showToast('تعذر حفظ الصورة الكبيرة في المتصفح');
       }
+      if (!opts.skipCloud) {
+        syncServersToSupabase(cleaned, opts.deletedId);
+      }
+    }
+
+    // Supabase Integration
+    function getSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(SB_CONFIG_KEY);
+        if (!raw) return null;
+        const cfg = JSON.parse(raw);
+        if (cfg && cfg.url && cfg.key) {
+          return { url: String(cfg.url).replace(/\/+$/, ''), key: String(cfg.key).trim() };
+        }
+        return null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function updateDbBadge() {
+      const badge = document.getElementById('dbStatusBadge');
+      if (!badge) return;
+      const cfg = getSupabaseConfig();
+      badge.textContent = cfg ? 'Supabase متصل' : 'محلي';
+    }
+
+    function openDbModal() {
+      const cfg = getSupabaseConfig();
+      document.getElementById('sbUrlInput').value = cfg ? cfg.url : '';
+      document.getElementById('sbKeyInput').value = cfg ? cfg.key : '';
+      document.getElementById('dbModal').classList.remove('hidden');
+    }
+
+    function closeDbModal() {
+      document.getElementById('dbModal').classList.add('hidden');
+    }
+
+    function disconnectSupabase() {
+      localStorage.removeItem(SB_CONFIG_KEY);
+      updateDbBadge();
+      closeDbModal();
+      showToast('تم فصل Supabase والعمل محلياً');
+    }
+
+    async function saveSupabaseConfig(e) {
+      e.preventDefault();
+      const url = (document.getElementById('sbUrlInput')?.value || '').trim().replace(/\/+$/, '');
+      const key = (document.getElementById('sbKeyInput')?.value || '').trim();
+      if (!url || !key) return;
+
+      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
+      updateDbBadge();
+      closeDbModal();
+      await pullFromSupabaseOrPushLocal();
+    }
+
+    async function syncServersToSupabase(serversList, deletedId) {
+      const cfg = getSupabaseConfig();
+      if (!cfg) return;
+
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': cfg.key,
+        'Authorization': `Bearer ${cfg.key}`,
+        'Prefer': 'resolution=merge-duplicates'
+      };
+
+      try {
+        if (deletedId) {
+          await fetch(`${cfg.url}/rest/v1/${SB_TABLE}?id=eq.${encodeURIComponent(deletedId)}`, {
+            method: 'DELETE',
+            headers
+          });
+        }
+        const rows = serversList.map(item => ({ id: String(item.id), data: item }));
+        if (rows.length) {
+          await fetch(`${cfg.url}/rest/v1/${SB_TABLE}?on_conflict=id`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(rows)
+          });
+        }
+      } catch (_) {
+        showToast('تعذر مزامنة التغييرات مع Supabase');
+      }
+    }
+
+    async function pullFromSupabaseOrPushLocal() {
+      const cfg = getSupabaseConfig();
+      if (!cfg) return;
+
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': cfg.key,
+        'Authorization': `Bearer ${cfg.key}`
+      };
+
+      try {
+        const res = await fetch(`${cfg.url}/rest/v1/${SB_TABLE}?select=id,data`, { headers });
+        if (!res.ok) {
+          showToast('تحقق من إعدادات أو جدول metore_servers في Supabase');
+          return;
+        }
+        const remoteRows = await res.json();
+        const remoteServers = sanitizeServersList(
+          Array.isArray(remoteRows) ? remoteRows.map(r => r && r.data).filter(Boolean) : []
+        );
+
+        if (remoteServers.length) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteServers));
+          renderServers();
+          showToast('تمت مزامنة البيانات من Supabase');
+        } else {
+          const localList = loadServers();
+          await syncServersToSupabase(localList);
+          showToast('تم رفع القائمة الحالية إلى Supabase');
+        }
+      } catch (_) {
+        showToast('تعذر الاتصال بـ Supabase');
+      }
+    }
+
+    // Export & Import JSON
+    function exportServersJson() {
+      const data = sanitizeServersList(loadServers());
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'metore-servers.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف metore-servers.json');
+    }
+
+    function triggerImportJson() {
+      const input = document.getElementById('importJsonInput');
+      if (input) input.click();
+    }
+
+    function handleImportJsonFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || '[]'));
+          const imported = sanitizeServersList(parsed);
+          if (!imported.length) {
+            showToast('الملف لا يحتوي على سيرفرات صالحة');
+            return;
+          }
+          saveServers(imported);
+          renderServers();
+          showToast(`تم استيراد ${imported.length} سيرفر إلى metore`);
+        } catch (_) {
+          showToast('ملف JSON غير صالح');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // All Reviews Modal
+    function openReviewsModal(serverId) {
+      const list = loadServers();
+      const target = list.find(item => String(item.id) === String(serverId));
+      if (!target) return;
+
+      const reviews = Array.isArray(target.reviews)
+        ? target.reviews.filter(r => r && !containsExplicitContent(r.note))
+        : [];
+
+      document.getElementById('reviewsModalServerName').textContent = `${target.name} (${reviews.length} شرح)`;
+      const container = document.getElementById('reviewsModalList');
+
+      if (!reviews.length) {
+        container.innerHTML = `<div class="text-xs text-zinc-400 bg-[#0b0b0e] border border-zinc-800 rounded-2xl p-4 text-center">لا توجد شروحات مكتوبة لهذا السيرفر بعد.</div>`;
+      } else {
+        container.innerHTML = reviews.map((rev, idx) => `
+          <div class="bg-[#0b0b0e] border border-zinc-800/90 rounded-2xl p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between text-zinc-400 font-mono text-[11px]">
+              <span>شرح #${reviews.length - idx}</span>
+              <span class="text-amber-400 font-bold">${escapeHtml(rev.stars)} ★</span>
+            </div>
+            <p class="text-zinc-200 leading-relaxed break-words">${escapeHtml(rev.note)}</p>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('reviewsModal').classList.remove('hidden');
+    }
+
+    function closeReviewsModal() {
+      document.getElementById('reviewsModal').classList.add('hidden');
     }
 
     function getAvgRating(s) {
@@ -370,15 +776,22 @@
       return sum / count;
     }
 
+    function setRateAlertText(msg) {
+      const banner = document.getElementById('rateAlertBanner');
+      if (!banner) return;
+      banner.innerHTML = `<span>${escapeHtml(msg)}</span><span class="text-amber-400 text-sm">★</span>`;
+    }
+
     function openRateModal(serverId, stars) {
       const list = loadServers();
       const target = list.find(item => String(item.id) === String(serverId));
       if (!target) return;
 
       pendingRateServerId = String(serverId);
-      pendingRateStars = Math.max(1, Math.min(5, Number(stars) || 5));
+      pendingRateStars = Number(stars) > 0 ? Math.max(1, Math.min(5, Number(stars))) : 0;
       document.getElementById('rateServerName').textContent = `${target.name} (${target.ip})`;
       document.getElementById('rateNoteInput').value = '';
+      setRateAlertText('تنبيه: لازم ترسل تقييمك');
       renderModalStars();
       document.getElementById('rateModal').classList.remove('hidden');
       document.getElementById('rateNoteInput').focus();
@@ -386,11 +799,13 @@
 
     function closeRateModal() {
       pendingRateServerId = null;
+      pendingRateStars = 0;
       document.getElementById('rateModal').classList.add('hidden');
     }
 
     function setPendingStars(stars) {
       pendingRateStars = Math.max(1, Math.min(5, Number(stars) || 5));
+      setRateAlertText('تنبيه: لازم ترسل تقييمك لتأكيده');
       renderModalStars();
     }
 
@@ -407,14 +822,29 @@
           </button>
         `;
       }
-      row.innerHTML = `<div class="flex items-center gap-2">${btns}</div><span class="font-mono text-xs font-bold text-zinc-300">${pendingRateStars}.0 ★</span>`;
+      const label = pendingRateStars > 0 ? `${pendingRateStars}.0 ★` : 'اختر نجمة';
+      row.innerHTML = `<div class="flex items-center gap-2">${btns}</div><span class="font-mono text-xs font-bold text-zinc-300">${label}</span>`;
     }
 
     function submitReviewModal(e) {
       e.preventDefault();
       if (!pendingRateServerId) return;
 
-      const note = (document.getElementById('rateNoteInput')?.value || '').trim();
+      if (pendingRateStars < 1) {
+        setRateAlertText('تنبيه: لازم ترسل تقييمك — اختر النجوم أولاً ثم اضغط إرسال التقييم');
+        showToast('لازم ترسل تقييمك أولاً');
+        return;
+      }
+
+      const noteInput = document.getElementById('rateNoteInput');
+      const note = (noteInput?.value || '').trim();
+
+      if (containsExplicitContent(note)) {
+        if (noteInput) noteInput.value = '';
+        showToast('تم حظر ومسح الشرح لاحتوائه على محتوى غير لائق');
+        return;
+      }
+
       const score = pendingRateStars;
       const list = loadServers();
       const target = list.find(item => String(item.id) === String(pendingRateServerId));
@@ -433,23 +863,20 @@
       saveServers(list);
       closeRateModal();
       renderServers();
-      showToast(`تم حفظ تقييمك (${score} ★) على ${target.name}`);
+      showToast(`تم إرسال تقييمك (${score} ★) على ${target.name}`);
     }
 
     function switchPage(page) {
       currentPage = page;
       const mainBtn = document.getElementById('tabMain');
       const crackedBtn = document.getElementById('tabCracked');
-      const srvSectionSelect = document.getElementById('srvSection');
 
       if (page === 'cracked') {
         crackedBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer';
         mainBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer';
-        if (srvSectionSelect) srvSectionSelect.value = 'cracked';
       } else {
         mainBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer';
         crackedBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer';
-        if (srvSectionSelect) srvSectionSelect.value = 'main';
       }
       renderServers();
     }
@@ -488,7 +915,7 @@
             <div class="flex items-center gap-0.5">${starsHtml}</div>
             <span class="text-[11px] font-mono text-zinc-400">${avg.toFixed(1)} (${count})</span>
           </div>
-          <button type="button" onclick="openRateModal('${escapeHtml(server.id)}', ${highlighted || 5})"
+          <button type="button" onclick="openRateModal('${escapeHtml(server.id)}', 0)"
             class="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-600/60 text-[11px] font-extrabold shrink-0 transition cursor-pointer">
             تقييم
           </button>
@@ -497,14 +924,22 @@
     }
 
     function renderLatestReview(server) {
-      const reviews = Array.isArray(server.reviews) ? server.reviews : [];
+      const reviews = Array.isArray(server.reviews)
+        ? server.reviews.filter(r => r && !containsExplicitContent(r.note))
+        : [];
       if (!reviews.length) return '';
       const latest = reviews[0];
       return `
         <div class="bg-[#0b0b0e] border border-zinc-800/90 rounded-2xl px-3 py-2 text-[11px] space-y-1">
           <div class="flex items-center justify-between text-zinc-400 font-mono">
             <span>شرح التقييم</span>
-            <span class="text-amber-400">${escapeHtml(latest.stars)} ★</span>
+            <div class="flex items-center gap-2">
+              <span class="text-amber-400">${escapeHtml(latest.stars)} ★</span>
+              <button type="button" onclick="openReviewsModal('${escapeHtml(server.id)}')"
+                class="text-zinc-300 hover:text-white underline font-sans font-bold cursor-pointer">
+                كل الشروحات (${reviews.length})
+              </button>
+            </div>
           </div>
           <p class="text-zinc-300 leading-relaxed break-words">${escapeHtml(latest.note)}</p>
         </div>
@@ -571,6 +1006,8 @@
       }
 
       grid.innerHTML = filtered.map(s => {
+        const isCracked = (s.section || 'main') === 'cracked';
+        const badgeText = isCracked ? 'كراك' : 'أصلي';
         const imgSrc = isSafeImageData(s.gifData) ? s.gifData : '';
         const mediaBlock = imgSrc
           ? `<div class="rounded-2xl overflow-hidden border border-zinc-700/80 bg-[#09090b] h-36">
@@ -586,7 +1023,19 @@
               ${mediaBlock}
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <h3 class="text-base sm:text-lg font-black text-zinc-100 truncate">${escapeHtml(s.name)}</h3>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="text-base sm:text-lg font-black text-zinc-100 truncate">${escapeHtml(s.name)}</h3>
+                    <button type="button" onclick="redetectServerNow('${escapeHtml(s.id)}')"
+                      title="إعادة كشف النوع تلقائياً"
+                      class="px-2 py-0.5 rounded-lg bg-[#18181b] hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-[10px] font-bold shrink-0 cursor-pointer transition">
+                      ${badgeText}
+                    </button>
+                    <button type="button" onclick="deleteServerById('${escapeHtml(s.id)}')"
+                      title="حذف السيرفر"
+                      class="px-2 py-0.5 rounded-lg bg-[#18181b] hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 border border-zinc-800 text-[10px] font-bold shrink-0 cursor-pointer transition">
+                      حذف
+                    </button>
+                  </div>
                   <div class="text-[11px] text-zinc-400 font-bold mt-0.5">${escapeHtml(s.category)}</div>
                 </div>
                 <span class="px-2.5 py-1 rounded-xl bg-[#18181b] border border-zinc-700/80 font-mono text-xs font-bold text-zinc-200 shrink-0">
@@ -648,7 +1097,8 @@
 
     function openAddModal() {
       const sec = document.getElementById('srvSection');
-      if (sec) sec.value = currentPage;
+      if (sec) sec.value = 'auto';
+      syncAutoDetectionPreview();
       document.getElementById('addModal').classList.remove('hidden');
     }
 
@@ -658,13 +1108,35 @@
 
     function handleAddServer(e) {
       e.preventDefault();
-      const name = document.getElementById('srvName').value.trim();
-      const ip = document.getElementById('srvIp').value.trim();
-      const section = document.getElementById('srvSection').value || currentPage;
-      const category = document.getElementById('srvCategory').value.trim() || 'SMP';
-      const desc = document.getElementById('srvDesc').value.trim() || 'سيرفر مضاف جاهز للتقييم داخل metore.';
+      const nameInput = document.getElementById('srvName');
+      const ipInput = document.getElementById('srvIp');
+      const catInput = document.getElementById('srvCategory');
+      const descInput = document.getElementById('srvDesc');
+
+      const name = (nameInput?.value || '').trim();
+      const ip = (ipInput?.value || '').trim();
+      const modeSelect = document.getElementById('srvSection').value || 'auto';
+      const category = (catInput?.value || '').trim() || 'SMP';
+      const desc = (descInput?.value || '').trim() || 'سيرفر مضاف جاهز للتقييم داخل metore.';
 
       if (!name || !ip) return;
+
+      const fileNameLabel = document.getElementById('srvGifFileLabel')?.textContent || '';
+      const combinedCheck = `${name} ${ip} ${category} ${desc} ${fileNameLabel}`;
+
+      if (containsExplicitContent(combinedCheck)) {
+        if (containsExplicitContent(name) && nameInput) nameInput.value = '';
+        if (containsExplicitContent(ip) && ipInput) ipInput.value = '';
+        if (containsExplicitContent(category) && catInput) catInput.value = '';
+        if (containsExplicitContent(desc) && descInput) descInput.value = '';
+        if (containsExplicitContent(fileNameLabel)) clearSelectedGif();
+        showToast('تم حظر ومسح الإدخال لاحتوائه على محتوى غير لائق');
+        return;
+      }
+
+      const section = modeSelect === 'auto'
+        ? detectServerType(name, ip, category, desc)
+        : modeSelect;
 
       const list = loadServers();
       list.unshift({
@@ -684,16 +1156,33 @@
       clearSelectedGif();
       closeAddModal();
       switchPage(section);
-      showToast(`تمت إضافة ${name} إلى metore`);
+      showToast(`تمت إضافة ${name} إلى قسم ${section === 'cracked' ? 'الكراك' : 'الأصلي'}`);
     }
 
-    function resetServers() {
+    async function resetServers() {
       localStorage.removeItem(STORAGE_KEY);
+      const cfg = getSupabaseConfig();
+      if (cfg) {
+        try {
+          await fetch(`${cfg.url}/rest/v1/${SB_TABLE}?id=not.is.null`, {
+            method: 'DELETE',
+            headers: {
+              'apikey': cfg.key,
+              'Authorization': `Bearer ${cfg.key}`
+            }
+          });
+          await syncServersToSupabase(DEFAULT_SERVERS);
+        } catch (_) {}
+      }
       setStarFilter('ALL');
       showToast('تمت إعادة ضبط التقييمات والقائمة');
     }
 
+    updateDbBadge();
     renderServers();
+    if (getSupabaseConfig()) {
+      pullFromSupabaseOrPushLocal();
+    }
   </script>
 </body>
 </html>
