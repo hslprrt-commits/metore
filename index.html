@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تقييم السيرفرات والكراك | Karina Servers Hub</title>
+  <title>metore | تقييم السيرفرات والكراك</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-200">
     <div class="bg-[#1c1c20]/95 border border-zinc-500/60 text-zinc-100 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold">
       <span class="text-amber-400">★</span>
-      <span id="toastText">تم النسخ</span>
+      <span id="toastText">تم التحديث</span>
     </div>
   </div>
 
@@ -62,8 +62,8 @@
           ★
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-black text-zinc-100">دليل السيرفرات</h1>
-          <p class="text-[11px] text-zinc-400">أسود ورمادي رصاصي</p>
+          <h1 class="text-sm sm:text-base font-black text-zinc-100 tracking-wide">metore</h1>
+          <p class="text-[11px] text-zinc-400">تقييم وشرح مباشر من داخل metore</p>
         </div>
       </div>
 
@@ -93,13 +93,13 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
           <span id="pageBadge" class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-[#222226] text-zinc-300 border border-zinc-600/50">
-            نظام النجوم الاحترافي
+            metore · تقييم داخل الموقع
           </span>
           <h2 id="pageTitle" class="text-xl sm:text-2xl font-black text-zinc-100">
-            أفضل السيرفرات حسب التقييم
+            السيرفرات حسب تقييم metore
           </h2>
           <p id="pageDesc" class="text-xs sm:text-sm text-zinc-400">
-            رتّب السيرفرات من الأعلى تقييماً أو فلتر حسب عدد النجوم، وأضف سيرفراتك بصورة متحركة وتقييمك الخاص.
+            اضغط على النجوم داخل أي بطاقة لتفتح نافذة التقييم وتكتب شرحك مباشرة في metore.
           </p>
         </div>
 
@@ -108,8 +108,8 @@
           <label for="sortSelect" class="block text-[11px] text-zinc-400 font-bold mb-1">ترتيب حسب</label>
           <select id="sortSelect" onchange="renderServers()"
             class="h-10 bg-[#0b0b0d] border border-zinc-700/80 rounded-xl px-3 text-xs font-bold text-zinc-100 outline-none">
-            <option value="rating_desc">الأعلى تقييماً (5 ★ → 1 ★)</option>
-            <option value="rating_asc">الأقل تقييماً (1 ★ → 5 ★)</option>
+            <option value="rating_desc">الأعلى تقييماً في metore</option>
+            <option value="votes_desc">الأكثر تقييماً (عدد الأصوات)</option>
             <option value="newest">الأحدث إضافة</option>
           </select>
         </div>
@@ -125,27 +125,62 @@
       <!-- Star Filters -->
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" data-star="ALL" onclick="setStarFilter('ALL')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer">الكل</button>
-        <button type="button" data-star="5" onclick="setStarFilter('5')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">★★★★★ 5</button>
-        <button type="button" data-star="4.5" onclick="setStarFilter('4.5')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">4.5+ ★</button>
+        <button type="button" data-star="5" onclick="setStarFilter('5')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">5.0 ★</button>
         <button type="button" data-star="4" onclick="setStarFilter('4')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">4.0+ ★</button>
+        <button type="button" data-star="unrated" onclick="setStarFilter('unrated')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">بدون تقييم بعد</button>
       </div>
     </section>
 
     <!-- Count & Reset -->
     <div class="flex items-center justify-between text-xs text-zinc-400 px-1">
       <span id="serversCount">عرض 0 سيرفر</span>
-      <button type="button" onclick="resetServers()" class="text-zinc-300 hover:text-zinc-100 hover:underline font-bold cursor-pointer">استعادة القائمة الافتراضية</button>
+      <button type="button" onclick="resetServers()" class="text-zinc-300 hover:text-zinc-100 hover:underline font-bold cursor-pointer">إعادة ضبط التقييمات والقائمة</button>
     </div>
 
     <!-- Grid -->
     <section id="serversGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
   </main>
 
+  <!-- Rating & Explanation Mini Modal (Shifted Slightly Up) -->
+  <div id="rateModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-12 sm:pt-16 p-4" onclick="if(event.target===this) closeRateModal()">
+    <div class="w-full max-w-sm surface rounded-3xl p-5 space-y-4 border-zinc-600/70">
+      <div class="flex items-start justify-between gap-2 border-b border-zinc-800 pb-3">
+        <div>
+          <h3 class="text-sm font-black text-zinc-100">تقييم السيرفر في metore</h3>
+          <p id="rateServerName" class="text-xs text-zinc-400 mt-0.5">اسم السيرفر</p>
+        </div>
+        <button type="button" onclick="closeRateModal()" class="text-zinc-400 hover:text-zinc-100 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="submitReviewModal(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block text-zinc-300 font-bold mb-1.5">اختر النجوم</label>
+          <div id="modalStarsRow" class="flex items-center justify-between bg-[#0b0b0d] border border-zinc-700/80 rounded-2xl px-4 py-2.5"></div>
+        </div>
+
+        <div>
+          <label class="block text-zinc-300 font-bold mb-1">اشرح تقييمك</label>
+          <textarea id="rateNoteInput" rows="3" placeholder="اكتب شرحاً مختصراً عن أداء السيرفر، البينغ، الأنماط، أو تجربتك..."
+            class="w-full bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl p-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-zinc-300 hover:bg-zinc-200 text-zinc-950 font-extrabold text-xs cursor-pointer transition">
+            إرسال التقييم
+          </button>
+          <button type="button" onclick="closeRateModal()" class="px-4 py-2.5 rounded-xl bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 font-bold text-xs cursor-pointer transition">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Add Modal -->
-  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) closeAddModal()">
-    <div class="w-full max-w-md surface rounded-3xl p-5 space-y-4 border-zinc-600/70 max-h-[90vh] overflow-y-auto">
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-12 sm:pt-16 p-4" onclick="if(event.target===this) closeAddModal()">
+    <div class="w-full max-w-md surface rounded-3xl p-5 space-y-4 border-zinc-600/70 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
-        <h3 class="text-base font-black text-zinc-100">إضافة سيرفر وتقييمه</h3>
+        <h3 class="text-base font-black text-zinc-100">إضافة سيرفر إلى metore</h3>
         <button type="button" onclick="closeAddModal()" class="text-zinc-400 hover:text-zinc-100 font-bold cursor-pointer">✕</button>
       </div>
 
@@ -171,22 +206,10 @@
             </select>
           </div>
           <div>
-            <label class="block text-zinc-300 font-bold mb-1">التقييم (من 5)</label>
-            <select id="srvRating" class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-2.5 text-zinc-100 outline-none">
-              <option value="5.0">5.0 ★ ممتاز</option>
-              <option value="4.8">4.8 ★ رائع جداً</option>
-              <option value="4.5" selected>4.5 ★ جيد جداً</option>
-              <option value="4.0">4.0 ★ جيد</option>
-              <option value="3.5">3.5 ★ متوسط</option>
-              <option value="3.0">3.0 ★ مقبول</option>
-            </select>
+            <label class="block text-zinc-300 font-bold mb-1">النمط</label>
+            <input id="srvCategory" type="text" value="SMP"
+              class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 text-zinc-100 outline-none" />
           </div>
-        </div>
-
-        <div>
-          <label class="block text-zinc-300 font-bold mb-1">النمط</label>
-          <input id="srvCategory" type="text" value="SMP"
-            class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 text-zinc-100 outline-none" />
         </div>
 
         <div>
@@ -221,9 +244,11 @@
         name: 'Complex Gaming',
         ip: 'hub.mc-complex.com',
         category: 'Crossplay · SMP',
-        rating: 4.9,
+        ratingSum: 0,
+        ratingCount: 0,
+        reviews: [],
         gif: '',
-        desc: 'شبكة مستقرة وتضم أنماط متعددة مع دعم اللعب المشترك بين Java وBedrock.'
+        desc: 'شبكة تضم أنماط متعددة مع دعم اللعب المشترك بين Java وBedrock.'
       },
       {
         id: '2',
@@ -231,9 +256,11 @@
         name: 'BlossomCraft',
         ip: 'buzz.blossomcraft.org',
         category: 'SMP · Economy',
-        rating: 4.8,
+        ratingSum: 0,
+        ratingCount: 0,
+        reviews: [],
         gif: '',
-        desc: 'تجربة بقاء منظمة تركز على الاقتصاد والتجارة والمجتمع الهادئ.'
+        desc: 'تجربة بقاء تركز على الاقتصاد والتجارة والمجتمع.'
       },
       {
         id: '3',
@@ -241,9 +268,11 @@
         name: 'ClashSMP',
         ip: 'ClashSMP.net',
         category: 'Lifesteal · PvP',
-        rating: 4.6,
+        ratingSum: 0,
+        ratingCount: 0,
+        reviews: [],
         gif: '',
-        desc: 'بقاء تنافسي بأسلوب Lifesteal مع مواجهات وفرق نشطة.'
+        desc: 'بقاء تنافسي بأسلوب Lifesteal مع مواجهات وفرق.'
       },
       {
         id: '4',
@@ -251,9 +280,11 @@
         name: 'JartexNetwork',
         ip: 'jartexnetwork.com',
         category: 'Cracked · BedWars & SMP',
-        rating: 4.8,
+        ratingSum: 0,
+        ratingCount: 0,
+        reviews: [],
         gif: '',
-        desc: 'من أشهر شبكات الكراك مع أنماط BedWars وSkyWars وSurvival.'
+        desc: 'شبكة كراك تضم أنماط BedWars وSkyWars وSurvival.'
       },
       {
         id: '5',
@@ -261,9 +292,11 @@
         name: 'PikaNetwork',
         ip: 'play.pika-network.net',
         category: 'Cracked · PvP & SMP',
-        rating: 4.7,
+        ratingSum: 0,
+        ratingCount: 0,
+        reviews: [],
         gif: '',
-        desc: 'شبكة كراك معروفة بأنماط Lifesteal وPractice وBox/PvP وسيرفرات بقاء.'
+        desc: 'شبكة كراك بأنماط Lifesteal وPractice وBox/PvP وبقاء.'
       },
       {
         id: '6',
@@ -271,15 +304,19 @@
         name: 'BlocksMC',
         ip: 'blocksmc.com',
         category: 'Cracked · MiniGames',
-        rating: 4.5,
+        ratingSum: 0,
+        ratingCount: 0,
+        reviews: [],
         gif: '',
-        desc: 'سيرفر يدعم حسابات الكراك ويركز على الألعاب المصغرة والقتال السريع.'
+        desc: 'سيرفر يدعم حسابات الكراك ويركز على الألعاب المصغرة والقتال.'
       }
     ];
 
-    const STORAGE_KEY = 'karina_rated_cracked_servers_v1';
+    const STORAGE_KEY = 'metore_servers_v1';
     let currentPage = 'main';
     let activeStarFilter = 'ALL';
+    let pendingRateServerId = null;
+    let pendingRateStars = 5;
 
     function loadServers() {
       try {
@@ -298,6 +335,79 @@
       } catch (_) {}
     }
 
+    function getAvgRating(s) {
+      const count = Number(s.ratingCount) || 0;
+      const sum = Number(s.ratingSum) || 0;
+      if (!count) return 0;
+      return sum / count;
+    }
+
+    function openRateModal(serverId, stars) {
+      const list = loadServers();
+      const target = list.find(item => String(item.id) === String(serverId));
+      if (!target) return;
+
+      pendingRateServerId = String(serverId);
+      pendingRateStars = Math.max(1, Math.min(5, Number(stars) || 5));
+      document.getElementById('rateServerName').textContent = `${target.name} (${target.ip})`;
+      document.getElementById('rateNoteInput').value = '';
+      renderModalStars();
+      document.getElementById('rateModal').classList.remove('hidden');
+      document.getElementById('rateNoteInput').focus();
+    }
+
+    function closeRateModal() {
+      pendingRateServerId = null;
+      document.getElementById('rateModal').classList.add('hidden');
+    }
+
+    function setPendingStars(stars) {
+      pendingRateStars = Math.max(1, Math.min(5, Number(stars) || 5));
+      renderModalStars();
+    }
+
+    function renderModalStars() {
+      const row = document.getElementById('modalStarsRow');
+      if (!row) return;
+      let btns = '';
+      for (let i = 1; i <= 5; i++) {
+        const active = i <= pendingRateStars;
+        btns += `
+          <button type="button" onclick="setPendingStars(${i})"
+            class="text-2xl leading-none transition hover:scale-110 cursor-pointer ${active ? 'text-amber-400' : 'text-zinc-600'}">
+            ★
+          </button>
+        `;
+      }
+      row.innerHTML = `<div class="flex items-center gap-2">${btns}</div><span class="font-mono text-xs font-bold text-zinc-300">${pendingRateStars}.0 ★</span>`;
+    }
+
+    function submitReviewModal(e) {
+      e.preventDefault();
+      if (!pendingRateServerId) return;
+
+      const note = (document.getElementById('rateNoteInput')?.value || '').trim();
+      const score = pendingRateStars;
+      const list = loadServers();
+      const target = list.find(item => String(item.id) === String(pendingRateServerId));
+      if (!target) return;
+
+      target.ratingSum = (Number(target.ratingSum) || 0) + score;
+      target.ratingCount = (Number(target.ratingCount) || 0) + 1;
+      if (!Array.isArray(target.reviews)) target.reviews = [];
+      if (note) {
+        target.reviews.unshift({
+          stars: score,
+          note
+        });
+      }
+
+      saveServers(list);
+      closeRateModal();
+      renderServers();
+      showToast(`تم حفظ تقييمك (${score} ★) على ${target.name}`);
+    }
+
     function switchPage(page) {
       currentPage = page;
       const mainBtn = document.getElementById('tabMain');
@@ -307,16 +417,16 @@
       if (page === 'cracked') {
         crackedBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer';
         mainBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer';
-        document.getElementById('pageBadge').textContent = 'قسم الكراك · Cracked Servers';
-        document.getElementById('pageTitle').textContent = 'سيرفرات الكراك حسب التقييم';
-        document.getElementById('pageDesc').textContent = 'سيرفرات تدعم الحسابات غير الرسمية ومرتبة حسب تقييم النجوم مع صور متحركة.';
+        document.getElementById('pageBadge').textContent = 'metore · قسم الكراك';
+        document.getElementById('pageTitle').textContent = 'سيرفرات الكراك في metore';
+        document.getElementById('pageDesc').textContent = 'اضغط على النجوم لتقييم سيرفر الكراك وكتابة شرح مختصر في نافذة التقييم.';
         if (srvSectionSelect) srvSectionSelect.value = 'cracked';
       } else {
         mainBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer';
         crackedBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer';
-        document.getElementById('pageBadge').textContent = 'نظام النجوم الاحترافي';
-        document.getElementById('pageTitle').textContent = 'أفضل السيرفرات حسب التقييم';
-        document.getElementById('pageDesc').textContent = 'رتّب السيرفرات من الأعلى تقييماً أو فلتر حسب عدد النجوم، وأضف سيرفراتك بصورة متحركة وتقييمك الخاص.';
+        document.getElementById('pageBadge').textContent = 'metore · تقييم داخل الموقع';
+        document.getElementById('pageTitle').textContent = 'السيرفرات حسب تقييم metore';
+        document.getElementById('pageDesc').textContent = 'اضغط على النجوم داخل أي بطاقة لتفتح نافذة التقييم وتكتب شرحك مباشرة في metore.';
         if (srvSectionSelect) srvSectionSelect.value = 'main';
       }
       renderServers();
@@ -333,14 +443,46 @@
       renderServers();
     }
 
-    function renderStarsBadge(rating) {
-      const val = Math.max(1, Math.min(5, Number(rating) || 4.0));
-      const fullCount = Math.round(val);
-      const stars = '★'.repeat(fullCount) + '☆'.repeat(5 - fullCount);
+    function renderInteractiveStars(server) {
+      const avg = getAvgRating(server);
+      const count = Number(server.ratingCount) || 0;
+      const highlighted = Math.round(avg);
+
+      let starsHtml = '';
+      for (let i = 1; i <= 5; i++) {
+        const filled = i <= highlighted;
+        starsHtml += `
+          <button type="button" onclick="openRateModal('${escapeHtml(server.id)}', ${i})"
+            title="قيّم ${i} من 5 واكتب شرحك"
+            class="text-base leading-none transition hover:scale-110 cursor-pointer ${filled ? 'text-amber-400' : 'text-zinc-600 hover:text-amber-300'}">
+            ★
+          </button>
+        `;
+      }
+
       return `
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#18181b] border border-zinc-600/60 shrink-0">
-          <span class="text-amber-400 text-xs tracking-tighter leading-none">${stars}</span>
-          <span class="font-mono text-xs font-bold text-zinc-100">${val.toFixed(1)}</span>
+        <div class="flex items-center justify-between gap-2 bg-[#0e0e11] border border-zinc-800 rounded-2xl px-3 py-2">
+          <div class="flex items-center gap-0.5">${starsHtml}</div>
+          <button type="button" onclick="openRateModal('${escapeHtml(server.id)}', ${highlighted || 5})"
+            class="text-[11px] font-mono text-zinc-300 hover:text-white cursor-pointer">
+            <span class="font-bold text-zinc-100">${avg.toFixed(1)}</span>
+            <span class="text-zinc-500">(${count})</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderLatestReview(server) {
+      const reviews = Array.isArray(server.reviews) ? server.reviews : [];
+      if (!reviews.length) return '';
+      const latest = reviews[0];
+      return `
+        <div class="bg-[#0b0b0e] border border-zinc-800/90 rounded-2xl px-3 py-2 text-[11px] space-y-1">
+          <div class="flex items-center justify-between text-zinc-400 font-mono">
+            <span>شرح التقييم</span>
+            <span class="text-amber-400">${escapeHtml(latest.stars)} ★</span>
+          </div>
+          <p class="text-zinc-300 leading-relaxed break-words">${escapeHtml(latest.note)}</p>
         </div>
       `;
     }
@@ -367,11 +509,12 @@
         const sec = s.section || 'main';
         if (sec !== currentPage) return false;
 
-        const rating = Number(s.rating) || 0;
+        const avg = getAvgRating(s);
+        const count = Number(s.ratingCount) || 0;
         let matchStar = true;
-        if (activeStarFilter === '5') matchStar = rating >= 4.95;
-        else if (activeStarFilter === '4.5') matchStar = rating >= 4.5;
-        else if (activeStarFilter === '4') matchStar = rating >= 4.0;
+        if (activeStarFilter === '5') matchStar = count > 0 && avg >= 4.95;
+        else if (activeStarFilter === '4') matchStar = count > 0 && avg >= 4.0;
+        else if (activeStarFilter === 'unrated') matchStar = count === 0;
 
         const matchQuery = !q ||
           s.name.toLowerCase().includes(q) ||
@@ -383,9 +526,11 @@
       });
 
       filtered.sort((a, b) => {
-        if (sortMode === 'rating_asc') return (Number(a.rating) || 0) - (Number(b.rating) || 0);
+        if (sortMode === 'votes_desc') return (Number(b.ratingCount) || 0) - (Number(a.ratingCount) || 0);
         if (sortMode === 'newest') return Number(b.id) - Number(a.id);
-        return (Number(b.rating) || 0) - (Number(a.rating) || 0);
+        const diff = getAvgRating(b) - getAvgRating(a);
+        if (diff !== 0) return diff;
+        return (Number(b.ratingCount) || 0) - (Number(a.ratingCount) || 0);
       });
 
       document.getElementById('serversCount').textContent = `عرض ${filtered.length} سيرفر`;
@@ -421,12 +566,17 @@
                   <h3 class="text-base sm:text-lg font-black text-zinc-100 truncate">${escapeHtml(s.name)}</h3>
                   <div class="text-[11px] text-zinc-400 font-bold mt-0.5">${escapeHtml(s.category)}</div>
                 </div>
-                ${renderStarsBadge(s.rating)}
+                <span class="px-2.5 py-1 rounded-xl bg-[#18181b] border border-zinc-700/80 font-mono text-xs font-bold text-zinc-200 shrink-0">
+                  ${getAvgRating(s).toFixed(1)} ★
+                </span>
               </div>
 
               <p class="text-xs text-zinc-400 leading-relaxed">
                 ${escapeHtml(s.desc)}
               </p>
+
+              ${renderInteractiveStars(s)}
+              ${renderLatestReview(s)}
             </div>
 
             <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-2">
@@ -488,10 +638,9 @@
       const name = document.getElementById('srvName').value.trim();
       const ip = document.getElementById('srvIp').value.trim();
       const section = document.getElementById('srvSection').value || currentPage;
-      const rating = parseFloat(document.getElementById('srvRating').value) || 4.5;
       const category = document.getElementById('srvCategory').value.trim() || 'SMP';
       const gif = sanitizeUrl(document.getElementById('srvGif').value);
-      const desc = document.getElementById('srvDesc').value.trim() || 'سيرفر مضاف مع تقييم نجوم.';
+      const desc = document.getElementById('srvDesc').value.trim() || 'سيرفر مضاف جاهز للتقييم داخل metore.';
 
       if (!name || !ip) return;
 
@@ -502,7 +651,9 @@
         name,
         ip,
         category,
-        rating,
+        ratingSum: 0,
+        ratingCount: 0,
+        reviews: [],
         gif,
         desc
       });
@@ -510,13 +661,13 @@
       e.target.reset();
       closeAddModal();
       switchPage(section);
-      showToast(`تمت إضافة ${name} (${rating.toFixed(1)} ★)`);
+      showToast(`تمت إضافة ${name} إلى metore`);
     }
 
     function resetServers() {
       localStorage.removeItem(STORAGE_KEY);
       setStarFilter('ALL');
-      showToast('تمت استعادة القائمة الافتراضية');
+      showToast('تمت إعادة ضبط التقييمات والقائمة');
     }
 
     renderServers();
