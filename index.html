@@ -61,13 +61,7 @@
         <div class="w-10 h-10 rounded-2xl bg-[#18181b] border border-zinc-600/60 flex items-center justify-center font-black text-amber-400 text-lg">
           ★
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-black text-zinc-100 tracking-wide">metore</h1>
-            <span id="dbStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-[#18181b] text-zinc-400 border border-zinc-800">محلي</span>
-          </div>
-          <p class="text-[11px] text-zinc-400">كشف تلقائي · فلترة محتوى · شروحات · JSON · Supabase</p>
-        </div>
+        <h1 class="text-sm sm:text-base font-black text-zinc-100 tracking-wide">metore</h1>
       </div>
 
       <!-- Page Switcher + Tools + Add -->
@@ -89,10 +83,6 @@
           استيراد JSON
         </button>
         <input id="importJsonInput" type="file" accept="application/json,.json" onchange="handleImportJsonFile(event)" class="hidden" />
-        <button type="button" onclick="openDbModal()"
-          class="px-2.5 py-2 rounded-xl text-xs font-bold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">
-          Supabase
-        </button>
         <button type="button" onclick="openAddModal()"
           class="px-3.5 py-2 rounded-xl bg-zinc-300 hover:bg-zinc-200 text-zinc-950 text-xs sm:text-sm font-extrabold transition cursor-pointer">
           + إضافة
@@ -190,40 +180,6 @@
         <button type="button" onclick="closeReviewsModal()" class="text-zinc-400 hover:text-zinc-100 font-bold cursor-pointer">✕</button>
       </div>
       <div id="reviewsModalList" class="space-y-2.5"></div>
-    </div>
-  </div>
-
-  <!-- Supabase Connection Modal -->
-  <div id="dbModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-12 sm:pt-16 p-4" onclick="if(event.target===this) closeDbModal()">
-    <div class="w-full max-w-md surface rounded-3xl p-5 space-y-4 border-zinc-600/70">
-      <div class="flex items-start justify-between gap-2 border-b border-zinc-800 pb-3">
-        <div>
-          <h3 class="text-sm font-black text-zinc-100">ربط قاعدة بيانات Supabase</h3>
-          <p class="text-[11px] text-zinc-400 mt-0.5">الجدول المطلوب: <code class="font-mono text-zinc-200">metore_servers</code> (أعمدة: <code class="font-mono text-zinc-200">id text primary key, data jsonb</code>)</p>
-        </div>
-        <button type="button" onclick="closeDbModal()" class="text-zinc-400 hover:text-zinc-100 font-bold cursor-pointer">✕</button>
-      </div>
-
-      <form onsubmit="saveSupabaseConfig(event)" class="space-y-3 text-xs sm:text-sm">
-        <div>
-          <label class="block text-zinc-300 font-bold mb-1">Project URL</label>
-          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co"
-            class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 font-mono text-xs text-zinc-100 outline-none" />
-        </div>
-        <div>
-          <label class="block text-zinc-300 font-bold mb-1">Anon Key</label>
-          <input id="sbKeyInput" type="password" placeholder="eyJhbGciOi..."
-            class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 font-mono text-xs text-zinc-100 outline-none" />
-        </div>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-zinc-300 hover:bg-zinc-200 text-zinc-950 font-extrabold text-xs cursor-pointer transition">
-            حفظ ومزامنة
-          </button>
-          <button type="button" onclick="disconnectSupabase()" class="px-3 py-2.5 rounded-xl bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 font-bold text-xs cursor-pointer transition">
-            فصل
-          </button>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -383,9 +339,7 @@
       }
     ];
 
-    const STORAGE_KEY = 'metore_servers_v9';
-    const SB_CONFIG_KEY = 'metore_supabase_cfg_v1';
-    const SB_TABLE = 'metore_servers';
+    const STORAGE_KEY = 'metore_servers_v12';
 
     let currentPage = 'main';
     let activeStarFilter = 'ALL';
@@ -501,7 +455,7 @@
       const list = loadServers();
       const target = list.find(item => String(item.id) === String(serverId));
       const filtered = list.filter(item => String(item.id) !== String(serverId));
-      saveServers(filtered, { deletedId: String(serverId) });
+      saveServers(filtered);
       renderServers();
       showToast(`تم حذف ${target ? target.name : 'السيرفر'}`);
     }
@@ -553,7 +507,7 @@
         const parsed = JSON.parse(raw);
         const cleaned = sanitizeServersList(parsed);
         if (Array.isArray(parsed) && cleaned.length !== parsed.length) {
-          saveServers(cleaned, { skipCloud: true });
+          saveServers(cleaned);
         }
         return cleaned.length ? cleaned : [...DEFAULT_SERVERS];
       } catch (_) {
@@ -561,137 +515,15 @@
       }
     }
 
-    function saveServers(list, opts = {}) {
+    function saveServers(list) {
       const cleaned = sanitizeServersList(list);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
       } catch (_) {
         showToast('تعذر حفظ الصورة الكبيرة في المتصفح');
       }
-      if (!opts.skipCloud) {
-        syncServersToSupabase(cleaned, opts.deletedId);
-      }
     }
 
-    // Supabase Integration
-    function getSupabaseConfig() {
-      try {
-        const raw = localStorage.getItem(SB_CONFIG_KEY);
-        if (!raw) return null;
-        const cfg = JSON.parse(raw);
-        if (cfg && cfg.url && cfg.key) {
-          return { url: String(cfg.url).replace(/\/+$/, ''), key: String(cfg.key).trim() };
-        }
-        return null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function updateDbBadge() {
-      const badge = document.getElementById('dbStatusBadge');
-      if (!badge) return;
-      const cfg = getSupabaseConfig();
-      badge.textContent = cfg ? 'Supabase متصل' : 'محلي';
-    }
-
-    function openDbModal() {
-      const cfg = getSupabaseConfig();
-      document.getElementById('sbUrlInput').value = cfg ? cfg.url : '';
-      document.getElementById('sbKeyInput').value = cfg ? cfg.key : '';
-      document.getElementById('dbModal').classList.remove('hidden');
-    }
-
-    function closeDbModal() {
-      document.getElementById('dbModal').classList.add('hidden');
-    }
-
-    function disconnectSupabase() {
-      localStorage.removeItem(SB_CONFIG_KEY);
-      updateDbBadge();
-      closeDbModal();
-      showToast('تم فصل Supabase والعمل محلياً');
-    }
-
-    async function saveSupabaseConfig(e) {
-      e.preventDefault();
-      const url = (document.getElementById('sbUrlInput')?.value || '').trim().replace(/\/+$/, '');
-      const key = (document.getElementById('sbKeyInput')?.value || '').trim();
-      if (!url || !key) return;
-
-      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, key }));
-      updateDbBadge();
-      closeDbModal();
-      await pullFromSupabaseOrPushLocal();
-    }
-
-    async function syncServersToSupabase(serversList, deletedId) {
-      const cfg = getSupabaseConfig();
-      if (!cfg) return;
-
-      const headers = {
-        'Content-Type': 'application/json',
-        'apikey': cfg.key,
-        'Authorization': `Bearer ${cfg.key}`,
-        'Prefer': 'resolution=merge-duplicates'
-      };
-
-      try {
-        if (deletedId) {
-          await fetch(`${cfg.url}/rest/v1/${SB_TABLE}?id=eq.${encodeURIComponent(deletedId)}`, {
-            method: 'DELETE',
-            headers
-          });
-        }
-        const rows = serversList.map(item => ({ id: String(item.id), data: item }));
-        if (rows.length) {
-          await fetch(`${cfg.url}/rest/v1/${SB_TABLE}?on_conflict=id`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify(rows)
-          });
-        }
-      } catch (_) {
-        showToast('تعذر مزامنة التغييرات مع Supabase');
-      }
-    }
-
-    async function pullFromSupabaseOrPushLocal() {
-      const cfg = getSupabaseConfig();
-      if (!cfg) return;
-
-      const headers = {
-        'Content-Type': 'application/json',
-        'apikey': cfg.key,
-        'Authorization': `Bearer ${cfg.key}`
-      };
-
-      try {
-        const res = await fetch(`${cfg.url}/rest/v1/${SB_TABLE}?select=id,data`, { headers });
-        if (!res.ok) {
-          showToast('تحقق من إعدادات أو جدول metore_servers في Supabase');
-          return;
-        }
-        const remoteRows = await res.json();
-        const remoteServers = sanitizeServersList(
-          Array.isArray(remoteRows) ? remoteRows.map(r => r && r.data).filter(Boolean) : []
-        );
-
-        if (remoteServers.length) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteServers));
-          renderServers();
-          showToast('تمت مزامنة البيانات من Supabase');
-        } else {
-          const localList = loadServers();
-          await syncServersToSupabase(localList);
-          showToast('تم رفع القائمة الحالية إلى Supabase');
-        }
-      } catch (_) {
-        showToast('تعذر الاتصال بـ Supabase');
-      }
-    }
-
-    // Export & Import JSON
     function exportServersJson() {
       const data = sanitizeServersList(loadServers());
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -735,7 +567,6 @@
       e.target.value = '';
     }
 
-    // All Reviews Modal
     function openReviewsModal(serverId) {
       const list = loadServers();
       const target = list.find(item => String(item.id) === String(serverId));
@@ -1159,30 +990,13 @@
       showToast(`تمت إضافة ${name} إلى قسم ${section === 'cracked' ? 'الكراك' : 'الأصلي'}`);
     }
 
-    async function resetServers() {
+    function resetServers() {
       localStorage.removeItem(STORAGE_KEY);
-      const cfg = getSupabaseConfig();
-      if (cfg) {
-        try {
-          await fetch(`${cfg.url}/rest/v1/${SB_TABLE}?id=not.is.null`, {
-            method: 'DELETE',
-            headers: {
-              'apikey': cfg.key,
-              'Authorization': `Bearer ${cfg.key}`
-            }
-          });
-          await syncServersToSupabase(DEFAULT_SERVERS);
-        } catch (_) {}
-      }
       setStarFilter('ALL');
       showToast('تمت إعادة ضبط التقييمات والقائمة');
     }
 
-    updateDbBadge();
     renderServers();
-    if (getSupabaseConfig()) {
-      pullFromSupabaseOrPushLocal();
-    }
   </script>
 </body>
 </html>
