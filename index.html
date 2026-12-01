@@ -25,22 +25,22 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #170d2b 0%, #07070c 45%, #050508 100%);
-      color: #f8fafc;
+      background: linear-gradient(180deg, #0d0d0f 0%, #060607 55%, #040405 100%);
+      color: #f4f4f5;
       font-family: 'Cairo', sans-serif;
       min-height: 100vh;
     }
     .glass-card {
-      background: rgba(15, 15, 25, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(18, 18, 20, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
     .glass-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(168, 85, 247, 0.45);
-      box-shadow: 0 12px 30px -12px rgba(6, 182, 212, 0.22);
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(24, 24, 27, 0.92);
     }
   </style>
 </head>
@@ -48,28 +48,28 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-200">
-    <div class="bg-[#11131f]/95 border border-cyan-400/50 text-white px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold">
-      <span class="text-cyan-400">✔</span>
+    <div class="bg-[#18181b]/95 border border-zinc-600/60 text-zinc-100 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-bold">
+      <span class="text-zinc-300">✔</span>
       <span id="toastText">تم نسخ عنوان السيرفر</span>
     </div>
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-[#07070d]/85 backdrop-blur-md border-b border-white/10">
+  <header class="sticky top-0 z-30 bg-[#08080a]/90 backdrop-blur-md border-b border-zinc-800/90">
     <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-purple-600/25">
+        <div class="w-10 h-10 rounded-2xl bg-zinc-900 border border-zinc-700 flex items-center justify-center font-black text-zinc-100 text-lg">
           ⛏
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-black bg-gradient-to-l from-purple-400 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">
+          <h1 class="text-sm sm:text-base font-black text-zinc-100">
             دليل سيرفرات ماينكرافت
           </h1>
-          <p class="text-[11px] text-slate-400">Java · Bedrock · Crossplay</p>
+          <p class="text-[11px] text-zinc-400">Java · Bedrock · Crossplay</p>
         </div>
       </div>
 
-      <button type="button" onclick="openAddModal()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-purple-600/25 transition cursor-pointer">
+      <button type="button" onclick="openAddModal()" class="px-3.5 py-2 rounded-xl bg-zinc-200 hover:bg-white text-zinc-950 text-xs sm:text-sm font-extrabold transition cursor-pointer">
         + أضف سيرفر
       </button>
     </div>
@@ -81,14 +81,14 @@
     <!-- Hero & Search -->
     <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">
       <div class="space-y-1.5">
-        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-zinc-800/90 text-zinc-300 border border-zinc-700">
           مختارات سريعة ومنظمة
         </span>
-        <h2 class="text-xl sm:text-3xl font-black text-white">
+        <h2 class="text-xl sm:text-3xl font-black text-zinc-100">
           اختر سيرفرك المفضل وانسخ الـ IP مباشرة
         </h2>
-        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
-          تصفح أفضل السيرفرات حسب النمط أو النسخة، انسخ عنوان الدخول بضغطة واحدة، أو أضف سيرفراتك الخاصة لتبقى محفوظة على جهازك.
+        <p class="text-xs sm:text-sm text-zinc-400 max-w-2xl">
+          تصفح أفضل السيرفرات حسب النمط أو النسخة، انسخ عنوان الدخول بضغطة واحدة، أو أضف سيرفراتك الخاصة مع صورة متحركة وتبقى محفوظة على جهازك.
         </p>
       </div>
 
@@ -96,22 +96,22 @@
       <div class="relative">
         <input id="searchInput" type="text" oninput="renderServers()"
           placeholder="ابحث باسم السيرفر، الـ IP، أو النمط (مثل: SMP، BoxPvP، Bedrock)..."
-          class="w-full h-11 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-2xl px-4 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition" />
+          class="w-full h-11 bg-black/75 border border-zinc-800 focus:border-zinc-500 rounded-2xl px-4 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition" />
       </div>
 
       <!-- Category Filters -->
       <div id="filterBar" class="flex flex-wrap gap-2">
-        <button type="button" data-cat="ALL" onclick="setCategory('ALL')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white transition cursor-pointer">الكل</button>
-        <button type="button" data-cat="Crossplay" onclick="setCategory('Crossplay')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">Crossplay</button>
-        <button type="button" data-cat="SMP" onclick="setCategory('SMP')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">SMP / Survival</button>
-        <button type="button" data-cat="PvP" onclick="setCategory('PvP')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer">BoxPvP & PvP</button>
+        <button type="button" data-cat="ALL" onclick="setCategory('ALL')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-200 text-zinc-950 transition cursor-pointer">الكل</button>
+        <button type="button" data-cat="Crossplay" onclick="setCategory('Crossplay')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition cursor-pointer">Crossplay</button>
+        <button type="button" data-cat="SMP" onclick="setCategory('SMP')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition cursor-pointer">SMP / Survival</button>
+        <button type="button" data-cat="PvP" onclick="setCategory('PvP')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition cursor-pointer">BoxPvP & PvP</button>
       </div>
     </section>
 
     <!-- Servers Count -->
-    <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+    <div class="flex items-center justify-between text-xs text-zinc-400 px-1">
       <span id="serversCount">عرض 0 سيرفر</span>
-      <button type="button" onclick="resetCustomServers()" class="text-cyan-400 hover:underline font-bold cursor-pointer">استعادة القائمة الافتراضية</button>
+      <button type="button" onclick="resetCustomServers()" class="text-zinc-300 hover:text-white hover:underline font-bold cursor-pointer">استعادة القائمة الافتراضية</button>
     </div>
 
     <!-- Servers Grid -->
@@ -119,35 +119,35 @@
   </main>
 
   <!-- Add Server Modal -->
-  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAddModal()">
-    <div class="w-full max-w-md glass-card rounded-3xl p-5 space-y-4 border-purple-500/35">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-black text-white">إضافة سيرفر جديد</h3>
-        <button type="button" onclick="closeAddModal()" class="text-slate-400 hover:text-white font-bold cursor-pointer">✕</button>
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) closeAddModal()">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 space-y-4 border-zinc-700 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h3 class="text-base font-black text-zinc-100">إضافة سيرفر جديد</h3>
+        <button type="button" onclick="closeAddModal()" class="text-zinc-400 hover:text-white font-bold cursor-pointer">✕</button>
       </div>
 
       <form onsubmit="handleAddServer(event)" class="space-y-3 text-xs sm:text-sm">
         <div>
-          <label class="block text-slate-300 font-bold mb-1">اسم السيرفر</label>
+          <label class="block text-zinc-300 font-bold mb-1">اسم السيرفر</label>
           <input id="srvName" type="text" required placeholder="مثال: Karina SMP"
-            class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-3 text-white outline-none" />
+            class="w-full h-10 bg-black/75 border border-zinc-800 focus:border-zinc-500 rounded-xl px-3 text-zinc-100 outline-none" />
         </div>
 
         <div>
-          <label class="block text-slate-300 font-bold mb-1">عنوان الدخول (IP)</label>
+          <label class="block text-zinc-300 font-bold mb-1">عنوان الدخول (IP)</label>
           <input id="srvIp" type="text" required placeholder="مثال: play.example.com"
-            class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-3 font-mono text-cyan-300 outline-none" />
+            class="w-full h-10 bg-black/75 border border-zinc-800 focus:border-zinc-500 rounded-xl px-3 font-mono text-zinc-200 outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-slate-300 font-bold mb-1">النسخة / المنصة</label>
+            <label class="block text-zinc-300 font-bold mb-1">النسخة / المنصة</label>
             <input id="srvEdition" type="text" value="Java & Bedrock"
-              class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-3 text-white outline-none" />
+              class="w-full h-10 bg-black/75 border border-zinc-800 focus:border-zinc-500 rounded-xl px-3 text-zinc-100 outline-none" />
           </div>
           <div>
-            <label class="block text-slate-300 font-bold mb-1">النمط</label>
-            <select id="srvCategory" class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-2.5 text-white outline-none">
+            <label class="block text-zinc-300 font-bold mb-1">النمط</label>
+            <select id="srvCategory" class="w-full h-10 bg-black/75 border border-zinc-800 focus:border-zinc-500 rounded-xl px-2.5 text-zinc-100 outline-none">
               <option value="Crossplay">Crossplay</option>
               <option value="SMP">SMP</option>
               <option value="PvP">PvP</option>
@@ -156,16 +156,22 @@
         </div>
 
         <div>
-          <label class="block text-slate-300 font-bold mb-1">وصف مختصر</label>
+          <label class="block text-zinc-300 font-bold mb-1">رابط صورة متحركة (GIF اختياري)</label>
+          <input id="srvGif" type="url" placeholder="https://example.com/banner.gif"
+            class="w-full h-10 bg-black/75 border border-zinc-800 focus:border-zinc-500 rounded-xl px-3 font-mono text-xs text-zinc-300 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-zinc-300 font-bold mb-1">وصف مختصر</label>
           <input id="srvDesc" type="text" placeholder="اقتصاد، حماية أراضي، فعاليات أسبوعية..."
-            class="w-full h-10 bg-black/65 border border-white/15 focus:border-cyan-400 rounded-xl px-3 text-white outline-none" />
+            class="w-full h-10 bg-black/75 border border-zinc-800 focus:border-zinc-500 rounded-xl px-3 text-zinc-100 outline-none" />
         </div>
 
         <div class="flex gap-2 pt-2">
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-cyan-600 hover:opacity-95 text-white font-extrabold transition cursor-pointer">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-zinc-200 hover:bg-white text-zinc-950 font-extrabold transition cursor-pointer">
             حفظ السيرفر
           </button>
-          <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold transition cursor-pointer">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 font-bold transition cursor-pointer">
             إلغاء
           </button>
         </div>
@@ -183,6 +189,7 @@
         edition: 'Java & Bedrock',
         category: 'Crossplay',
         badge: 'شبكة متكاملة',
+        gif: '',
         desc: 'تضم أنماط SMP وSkyblock وPrison مع دعم اللعب المشترك بين نسختي Java وBedrock.'
       },
       {
@@ -193,6 +200,7 @@
         edition: 'Java & Bedrock',
         category: 'SMP',
         badge: 'SMP اقتصادي',
+        gif: '',
         desc: 'تجربة بقاء مجتمعية هادئة تركز على الاقتصاد، التجارة بين اللاعبين، وحماية البناء.'
       },
       {
@@ -203,6 +211,7 @@
         edition: 'Java & Bedrock',
         category: 'SMP',
         badge: 'Survival / SMP',
+        gif: '',
         desc: 'سيرفر بقاء واقتصاد بنظام ترقيات وسوق نشط للاعبين على مختلف الأجهزة.'
       },
       {
@@ -213,6 +222,7 @@
         edition: 'Java',
         category: 'PvP',
         badge: 'BoxPvP',
+        gif: '',
         desc: 'ساحات قتال وتطوير عتاد متدرج لعشاق نمط BoxPvP والمواجهات السريعة.'
       },
       {
@@ -223,6 +233,7 @@
         edition: 'Java & Bedrock',
         category: 'PvP',
         badge: 'Lifesteal SMP',
+        gif: '',
         desc: 'بقاء تنافسي بأسلوب Lifesteal مع تحالفات، غارات، واقتصاد حي.'
       },
       {
@@ -233,11 +244,12 @@
         edition: 'Java & Bedrock',
         category: 'Crossplay',
         badge: 'مجتمع السيرفرات',
+        gif: '',
         desc: 'منصة تضم عدداً كبيراً من السيرفرات المجتمعية والألعاب المصغرة المتنوعة.'
       }
     ];
 
-    const STORAGE_KEY = 'karina_mc_servers_v1';
+    const STORAGE_KEY = 'karina_mc_servers_v3';
     let activeCategory = 'ALL';
 
     function loadServers() {
@@ -262,8 +274,8 @@
       document.querySelectorAll('.cat-btn').forEach(btn => {
         const isSelected = btn.dataset.cat === cat;
         btn.className = isSelected
-          ? 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-md shadow-purple-600/25 transition cursor-pointer'
-          : 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition cursor-pointer';
+          ? 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-200 text-zinc-950 transition cursor-pointer'
+          : 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition cursor-pointer';
       });
       renderServers();
     }
@@ -274,6 +286,12 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeUrl(url) {
+      const clean = String(url || '').trim();
+      if (/^https?:\/\//i.test(clean)) return clean;
+      return '';
     }
 
     function renderServers() {
@@ -297,49 +315,61 @@
       if (!filtered.length) {
         grid.innerHTML = `
           <div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">
-            <div class="text-2xl">🔎</div>
-            <div class="font-bold text-white">لا توجد سيرفرات مطابقة لبحثك</div>
-            <div class="text-xs text-slate-400">جرّب تغيير الفلتر أو البحث بكلمة أخرى.</div>
+            <div class="text-2xl text-zinc-300">🔎</div>
+            <div class="font-bold text-zinc-100">لا توجد سيرفرات مطابقة لبحثك</div>
+            <div class="text-xs text-zinc-400">جرّب تغيير الفلتر أو البحث بكلمة أخرى.</div>
           </div>
         `;
         return;
       }
 
-      grid.innerHTML = filtered.map(s => `
-        <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
-          <div class="space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="text-base sm:text-lg font-black text-white">${escapeHtml(s.name)}</h3>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-300 border border-purple-400/25 shrink-0">
-                ${escapeHtml(s.badge || s.category)}
-              </span>
+      grid.innerHTML = filtered.map(s => {
+        const safeGif = sanitizeUrl(s.gif);
+        const mediaBlock = safeGif
+          ? `<div class="rounded-2xl overflow-hidden border border-zinc-800 bg-black h-36">
+               <img src="${escapeHtml(safeGif)}" alt="${escapeHtml(s.name)}" loading="lazy"
+                 onerror="this.parentElement.remove()"
+                 class="w-full h-full object-cover" />
+             </div>`
+          : '';
+
+        return `
+          <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              ${mediaBlock}
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-black text-zinc-100">${escapeHtml(s.name)}</h3>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-300 border border-zinc-700 shrink-0">
+                  ${escapeHtml(s.badge || s.category)}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2.5 py-0.5 rounded-lg bg-zinc-900 text-zinc-300 border border-zinc-800 font-bold">
+                  ${escapeHtml(s.edition)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-zinc-900/70 text-zinc-400 border border-zinc-800/80 font-mono">
+                  ${escapeHtml(s.port || s.category)}
+                </span>
+              </div>
+
+              <p class="text-xs text-zinc-400 leading-relaxed">
+                ${escapeHtml(s.desc)}
+              </p>
             </div>
 
-            <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <span class="px-2.5 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 font-bold">
-                ${escapeHtml(s.edition)}
-              </span>
-              <span class="px-2.5 py-0.5 rounded-lg bg-white/5 text-slate-300 border border-white/10 font-mono">
-                ${escapeHtml(s.port || s.category)}
-              </span>
+            <div class="pt-3 border-t border-zinc-800/90 flex items-center justify-between gap-2">
+              <code class="text-xs font-mono text-zinc-200 bg-black/80 px-3 py-2 rounded-xl border border-zinc-800 truncate flex-1">
+                ${escapeHtml(s.ip)}
+              </code>
+              <button type="button" onclick="copyIp('${escapeHtml(s.ip)}', '${escapeHtml(s.name)}')"
+                class="px-3.5 py-2 rounded-xl bg-zinc-200 hover:bg-white text-zinc-950 text-xs font-extrabold shrink-0 transition cursor-pointer">
+                نسخ IP
+              </button>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-              ${escapeHtml(s.desc)}
-            </p>
-          </div>
-
-          <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-            <code class="text-xs font-mono text-cyan-300 bg-black/60 px-3 py-2 rounded-xl border border-white/10 truncate flex-1">
-              ${escapeHtml(s.ip)}
-            </code>
-            <button type="button" onclick="copyIp('${escapeHtml(s.ip)}', '${escapeHtml(s.name)}')"
-              class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold shrink-0 transition cursor-pointer">
-              نسخ IP
-            </button>
-          </div>
-        </article>
-      `).join('');
+          </article>
+        `;
+      }).join('');
     }
 
     function copyIp(ip, name) {
@@ -386,6 +416,7 @@
       const ip = document.getElementById('srvIp').value.trim();
       const edition = document.getElementById('srvEdition').value.trim() || 'Java & Bedrock';
       const category = document.getElementById('srvCategory').value;
+      const gif = sanitizeUrl(document.getElementById('srvGif').value);
       const desc = document.getElementById('srvDesc').value.trim() || 'سيرفر ماينكرافت مضاف يدوياً.';
 
       if (!name || !ip) return;
@@ -399,6 +430,7 @@
         edition,
         category,
         badge: category,
+        gif,
         desc
       });
       saveServers(list);
