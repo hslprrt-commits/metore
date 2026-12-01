@@ -94,6 +94,7 @@
 
         <select id="sortSelect" onchange="renderServers()"
           class="h-11 bg-[#141417] border border-zinc-800 rounded-2xl px-3.5 text-xs font-bold text-zinc-200 outline-none shrink-0">
+          <option value="most_requested">الأكثر طلباً</option>
           <option value="rating_desc">الأعلى تقييماً</option>
           <option value="votes_desc">الأكثر تقييماً</option>
           <option value="newest">الأحدث إضافة</option>
@@ -118,6 +119,37 @@
     <!-- Grid -->
     <section id="serversGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
   </main>
+
+  <!-- Delete Warning Modal -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-14 sm:pt-20 p-4" onclick="if(event.target===this) closeDeleteModal()">
+    <div class="w-full max-w-sm surface rounded-3xl p-5 space-y-4 border-amber-500/40">
+      <div class="flex items-start justify-between gap-2 border-b border-zinc-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-400 flex items-center justify-center font-black text-xs">!</span>
+          <div>
+            <h3 class="text-sm font-black text-zinc-100">تحذير حذف السيرفر</h3>
+            <p id="deleteServerName" class="text-xs text-zinc-400 mt-0.5">اسم السيرفر</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDeleteModal()" class="text-zinc-400 hover:text-zinc-100 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="bg-[#18181b] border border-amber-400/35 text-zinc-200 rounded-2xl px-3.5 py-3 text-xs font-bold leading-relaxed">
+        تنبيه: هل أنت متأكد من حذف هذا السيرفر وتقييماته وشروحاته من metore؟
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="confirmDeleteServer()"
+          class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs cursor-pointer transition">
+          تأكيد الحذف
+        </button>
+        <button type="button" onclick="closeDeleteModal()"
+          class="px-4 py-2.5 rounded-xl bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 font-bold text-xs cursor-pointer transition">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Rating & Explanation Mini Modal -->
   <div id="rateModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-12 sm:pt-16 p-4" onclick="if(event.target===this) closeRateModal()">
@@ -264,6 +296,7 @@
         category: 'Crossplay · SMP',
         ratingSum: 0,
         ratingCount: 0,
+        copyCount: 0,
         reviews: [],
         gifData: '',
         desc: 'شبكة تضم أنماط متعددة مع دعم اللعب المشترك بين Java وBedrock.'
@@ -276,6 +309,7 @@
         category: 'SMP · Economy',
         ratingSum: 0,
         ratingCount: 0,
+        copyCount: 0,
         reviews: [],
         gifData: '',
         desc: 'تجربة بقاء تركز على الاقتصاد والتجارة والمجتمع.'
@@ -288,6 +322,7 @@
         category: 'Lifesteal · PvP',
         ratingSum: 0,
         ratingCount: 0,
+        copyCount: 0,
         reviews: [],
         gifData: '',
         desc: 'بقاء تنافسي بأسلوب Lifesteal مع مواجهات وفرق.'
@@ -300,6 +335,7 @@
         category: 'Cracked · BedWars & SMP',
         ratingSum: 0,
         ratingCount: 0,
+        copyCount: 0,
         reviews: [],
         gifData: '',
         desc: 'شبكة كراك تضم أنماط BedWars وSkyWars وSurvival.'
@@ -312,6 +348,7 @@
         category: 'Cracked · PvP & SMP',
         ratingSum: 0,
         ratingCount: 0,
+        copyCount: 0,
         reviews: [],
         gifData: '',
         desc: 'شبكة كراك بأنماط Lifesteal وPractice وBox/PvP وبقاء.'
@@ -324,18 +361,20 @@
         category: 'Cracked · MiniGames',
         ratingSum: 0,
         ratingCount: 0,
+        copyCount: 0,
         reviews: [],
         gifData: '',
         desc: 'سيرفر يدعم حسابات الكراك ويركز على الألعاب المصغرة والقتال.'
       }
     ];
 
-    const STORAGE_KEY = 'metore_servers_v13';
+    const STORAGE_KEY = 'metore_servers_v15';
 
     let currentPage = 'main';
     let activeStarFilter = 'ALL';
     let pendingRateServerId = null;
     let pendingRateStars = 0;
+    let pendingDeleteServerId = null;
     let selectedGifDataUrl = '';
 
     const BLOCKED_EXPLICIT_PATTERNS = [
@@ -386,12 +425,20 @@
             category: String(item.category || 'SMP').trim(),
             ratingSum: Number(item.ratingSum) || 0,
             ratingCount: Number(item.ratingCount) || 0,
+            copyCount: Number(item.copyCount) || 0,
             reviews: cleanReviews,
             gifData: isSafeImageData(item.gifData) ? item.gifData : '',
             desc: String(item.desc || '').trim()
           };
         })
         .filter(item => item.name && item.ip);
+    }
+
+    function getDemandScore(s) {
+      const copies = Number(s.copyCount) || 0;
+      const votes = Number(s.ratingCount) || 0;
+      const avg = getAvgRating(s);
+      return copies * 2 + votes + avg * 0.5;
     }
 
     function detectServerType(name, ip, category, desc) {
@@ -442,11 +489,29 @@
       showToast(`تم تصنيف ${target.name} كـ ${detected === 'cracked' ? 'كراك' : 'أصلي'}`);
     }
 
-    function deleteServerById(serverId) {
+    function openDeleteModal(serverId) {
+      const list = loadServers();
+      const target = list.find(item => String(item.id) === String(serverId));
+      if (!target) return;
+
+      pendingDeleteServerId = String(serverId);
+      document.getElementById('deleteServerName').textContent = `${target.name} (${target.ip})`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteServerId = null;
+      document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    function confirmDeleteServer() {
+      if (!pendingDeleteServerId) return;
+      const serverId = pendingDeleteServerId;
       const list = loadServers();
       const target = list.find(item => String(item.id) === String(serverId));
       const filtered = list.filter(item => String(item.id) !== String(serverId));
       saveServers(filtered);
+      closeDeleteModal();
       renderServers();
       showToast(`تم حذف ${target ? target.name : 'السيرفر'}`);
     }
@@ -739,7 +804,7 @@
 
     function renderServers() {
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-      const sortMode = document.getElementById('sortSelect')?.value || 'rating_desc';
+      const sortMode = document.getElementById('sortSelect')?.value || 'most_requested';
       const all = loadServers();
 
       const filtered = all.filter(s => {
@@ -763,6 +828,11 @@
       });
 
       filtered.sort((a, b) => {
+        if (sortMode === 'most_requested') {
+          const demandDiff = getDemandScore(b) - getDemandScore(a);
+          if (demandDiff !== 0) return demandDiff;
+          return Number(a.id) - Number(b.id);
+        }
         if (sortMode === 'votes_desc') return (Number(b.ratingCount) || 0) - (Number(a.ratingCount) || 0);
         if (sortMode === 'newest') return Number(b.id) - Number(a.id);
         const diff = getAvgRating(b) - getAvgRating(a);
@@ -809,7 +879,7 @@
                       class="px-2 py-0.5 rounded-lg bg-[#18181b] hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-[10px] font-bold shrink-0 cursor-pointer transition">
                       ${badgeText}
                     </button>
-                    <button type="button" onclick="deleteServerById('${escapeHtml(s.id)}')"
+                    <button type="button" onclick="openDeleteModal('${escapeHtml(s.id)}')"
                       title="حذف السيرفر"
                       class="px-2 py-0.5 rounded-lg bg-[#18181b] hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 border border-zinc-800 text-[10px] font-bold shrink-0 cursor-pointer transition">
                       حذف
@@ -834,7 +904,7 @@
               <code class="text-xs font-mono text-zinc-200 bg-[#0b0b0d] px-3 py-2 rounded-xl border border-zinc-700/80 truncate flex-1">
                 ${escapeHtml(s.ip)}
               </code>
-              <button type="button" onclick="copyIp('${escapeHtml(s.ip)}', '${escapeHtml(s.name)}')"
+              <button type="button" onclick="copyIp('${escapeHtml(s.ip)}', '${escapeHtml(s.name)}', '${escapeHtml(s.id)}')"
                 class="px-3.5 py-2 rounded-xl bg-zinc-300 hover:bg-zinc-200 text-zinc-950 text-xs font-extrabold shrink-0 transition cursor-pointer">
                 نسخ IP
               </button>
@@ -844,7 +914,20 @@
       }).join('');
     }
 
-    function copyIp(ip, name) {
+    function incrementServerRequest(serverId) {
+      if (!serverId) return;
+      const list = loadServers();
+      const target = list.find(item => String(item.id) === String(serverId));
+      if (!target) return;
+      target.copyCount = (Number(target.copyCount) || 0) + 1;
+      saveServers(list);
+      if ((document.getElementById('sortSelect')?.value || '') === 'most_requested') {
+        renderServers();
+      }
+    }
+
+    function copyIp(ip, name, serverId) {
+      incrementServerRequest(serverId);
       const msg = `تم نسخ IP سيرفر ${name}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(ip).then(() => showToast(msg)).catch(() => fallbackCopy(ip, msg));
@@ -926,6 +1009,7 @@
         category,
         ratingSum: 0,
         ratingCount: 0,
+        copyCount: 0,
         reviews: [],
         gifData: selectedGifDataUrl,
         desc
