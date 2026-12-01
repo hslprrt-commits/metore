@@ -304,7 +304,7 @@
       }
     ];
 
-    const STORAGE_KEY = 'metore_servers_v3';
+    const STORAGE_KEY = 'metore_servers_v4';
     let currentPage = 'main';
     let activeStarFilter = 'ALL';
     let pendingRateServerId = null;
@@ -484,11 +484,13 @@
 
       return `
         <div class="flex items-center justify-between gap-2 bg-[#0e0e11] border border-zinc-800 rounded-2xl px-3 py-2">
-          <div class="flex items-center gap-0.5">${starsHtml}</div>
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-0.5">${starsHtml}</div>
+            <span class="text-[11px] font-mono text-zinc-400">${avg.toFixed(1)} (${count})</span>
+          </div>
           <button type="button" onclick="openRateModal('${escapeHtml(server.id)}', ${highlighted || 5})"
-            class="text-[11px] font-mono text-zinc-300 hover:text-white cursor-pointer">
-            <span class="font-bold text-zinc-100">${avg.toFixed(1)}</span>
-            <span class="text-zinc-500">(${count})</span>
+            class="px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-600/60 text-[11px] font-extrabold shrink-0 transition cursor-pointer">
+            تقييم
           </button>
         </div>
       `;
