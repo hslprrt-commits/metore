@@ -86,50 +86,31 @@
   </header>
 
   <!-- Main -->
-  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Controls Section -->
-    <section class="surface rounded-3xl p-5 sm:p-7 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-1">
-          <span id="pageBadge" class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-[#222226] text-zinc-300 border border-zinc-600/50">
-            metore · تقييم داخل الموقع
-          </span>
-          <h2 id="pageTitle" class="text-xl sm:text-2xl font-black text-zinc-100">
-            السيرفرات حسب تقييم metore
-          </h2>
-          <p id="pageDesc" class="text-xs sm:text-sm text-zinc-400">
-            اضغط على النجوم داخل أي بطاقة لتفتح نافذة التقييم وتكتب شرحك مباشرة في metore.
-          </p>
-        </div>
-
-        <!-- Sort Select -->
-        <div class="shrink-0">
-          <label for="sortSelect" class="block text-[11px] text-zinc-400 font-bold mb-1">ترتيب حسب</label>
-          <select id="sortSelect" onchange="renderServers()"
-            class="h-10 bg-[#0b0b0d] border border-zinc-700/80 rounded-xl px-3 text-xs font-bold text-zinc-100 outline-none">
-            <option value="rating_desc">الأعلى تقييماً في metore</option>
-            <option value="votes_desc">الأكثر تقييماً (عدد الأصوات)</option>
-            <option value="newest">الأحدث إضافة</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Search -->
-      <div>
+    <!-- Compact Search, Sort & Filters -->
+    <div class="space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5">
         <input id="searchInput" type="text" oninput="renderServers()"
           placeholder="ابحث باسم السيرفر، الـ IP، أو النمط..."
-          class="w-full h-11 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-2xl px-4 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition" />
+          class="flex-1 h-11 bg-[#141417] border border-zinc-800 focus:border-zinc-500 rounded-2xl px-4 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition" />
+
+        <select id="sortSelect" onchange="renderServers()"
+          class="h-11 bg-[#141417] border border-zinc-800 rounded-2xl px-3.5 text-xs font-bold text-zinc-200 outline-none shrink-0">
+          <option value="rating_desc">الأعلى تقييماً</option>
+          <option value="votes_desc">الأكثر تقييماً</option>
+          <option value="newest">الأحدث إضافة</option>
+        </select>
       </div>
 
       <!-- Star Filters -->
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" data-star="ALL" onclick="setStarFilter('ALL')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer">الكل</button>
-        <button type="button" data-star="5" onclick="setStarFilter('5')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">5.0 ★</button>
-        <button type="button" data-star="4" onclick="setStarFilter('4')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">4.0+ ★</button>
-        <button type="button" data-star="unrated" onclick="setStarFilter('unrated')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer">بدون تقييم بعد</button>
+        <button type="button" data-star="5" onclick="setStarFilter('5')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-800 transition cursor-pointer">5.0 ★</button>
+        <button type="button" data-star="4" onclick="setStarFilter('4')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-800 transition cursor-pointer">4.0+ ★</button>
+        <button type="button" data-star="unrated" onclick="setStarFilter('unrated')" class="star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-800 transition cursor-pointer">بدون تقييم بعد</button>
       </div>
-    </section>
+    </div>
 
     <!-- Count & Reset -->
     <div class="flex items-center justify-between text-xs text-zinc-400 px-1">
@@ -141,7 +122,7 @@
     <section id="serversGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
   </main>
 
-  <!-- Rating & Explanation Mini Modal (Shifted Slightly Up) -->
+  <!-- Rating & Explanation Mini Modal -->
   <div id="rateModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-12 sm:pt-16 p-4" onclick="if(event.target===this) closeRateModal()">
     <div class="w-full max-w-sm surface rounded-3xl p-5 space-y-4 border-zinc-600/70">
       <div class="flex items-start justify-between gap-2 border-b border-zinc-800 pb-3">
@@ -177,7 +158,7 @@
   </div>
 
   <!-- Add Modal -->
-  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-12 sm:pt-16 p-4" onclick="if(event.target===this) closeAddModal()">
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-10 sm:pt-14 p-4" onclick="if(event.target===this) closeAddModal()">
     <div class="w-full max-w-md surface rounded-3xl p-5 space-y-4 border-zinc-600/70 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
         <h3 class="text-base font-black text-zinc-100">إضافة سيرفر إلى metore</h3>
@@ -212,10 +193,21 @@
           </div>
         </div>
 
+        <!-- Upload Animated Image From Device Files -->
         <div>
-          <label class="block text-zinc-300 font-bold mb-1">رابط صورة متحركة (GIF اختياري)</label>
-          <input id="srvGif" type="url" placeholder="https://example.com/banner.gif"
-            class="w-full h-10 bg-[#0b0b0d] border border-zinc-700/80 focus:border-zinc-400 rounded-xl px-3 font-mono text-xs text-zinc-300 outline-none" />
+          <label class="block text-zinc-300 font-bold mb-1">صورة متحركة من ملفاتك (GIF / WebP)</label>
+          <label class="flex items-center justify-between gap-2 w-full bg-[#0b0b0d] border border-dashed border-zinc-600/80 hover:border-zinc-400 rounded-xl px-3 py-2.5 cursor-pointer transition">
+            <span id="srvGifFileLabel" class="text-xs text-zinc-400 truncate">اختر ملف صورة متحركة من جهازك...</span>
+            <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200 text-[11px] font-bold shrink-0">ملفاتي</span>
+            <input id="srvGifFile" type="file" accept="image/gif,image/webp,image/*" onchange="handleGifFileChange(event)" class="hidden" />
+          </label>
+          <div id="srvGifPreviewBox" class="hidden mt-2 relative rounded-xl overflow-hidden border border-zinc-700 bg-black h-28">
+            <img id="srvGifPreviewImg" src="" alt="معاينة الصورة المتحركة" class="w-full h-full object-cover" />
+            <button type="button" onclick="clearSelectedGif()"
+              class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-lg bg-black/80 text-zinc-200 border border-zinc-700 text-[11px] font-bold cursor-pointer">
+              إزالة
+            </button>
+          </div>
         </div>
 
         <div>
@@ -247,7 +239,7 @@
         ratingSum: 0,
         ratingCount: 0,
         reviews: [],
-        gif: '',
+        gifData: '',
         desc: 'شبكة تضم أنماط متعددة مع دعم اللعب المشترك بين Java وBedrock.'
       },
       {
@@ -259,7 +251,7 @@
         ratingSum: 0,
         ratingCount: 0,
         reviews: [],
-        gif: '',
+        gifData: '',
         desc: 'تجربة بقاء تركز على الاقتصاد والتجارة والمجتمع.'
       },
       {
@@ -271,7 +263,7 @@
         ratingSum: 0,
         ratingCount: 0,
         reviews: [],
-        gif: '',
+        gifData: '',
         desc: 'بقاء تنافسي بأسلوب Lifesteal مع مواجهات وفرق.'
       },
       {
@@ -283,7 +275,7 @@
         ratingSum: 0,
         ratingCount: 0,
         reviews: [],
-        gif: '',
+        gifData: '',
         desc: 'شبكة كراك تضم أنماط BedWars وSkyWars وSurvival.'
       },
       {
@@ -295,7 +287,7 @@
         ratingSum: 0,
         ratingCount: 0,
         reviews: [],
-        gif: '',
+        gifData: '',
         desc: 'شبكة كراك بأنماط Lifesteal وPractice وBox/PvP وبقاء.'
       },
       {
@@ -307,16 +299,50 @@
         ratingSum: 0,
         ratingCount: 0,
         reviews: [],
-        gif: '',
+        gifData: '',
         desc: 'سيرفر يدعم حسابات الكراك ويركز على الألعاب المصغرة والقتال.'
       }
     ];
 
-    const STORAGE_KEY = 'metore_servers_v1';
+    const STORAGE_KEY = 'metore_servers_v3';
     let currentPage = 'main';
     let activeStarFilter = 'ALL';
     let pendingRateServerId = null;
     let pendingRateStars = 5;
+    let selectedGifDataUrl = '';
+
+    function handleGifFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('اختر ملف صورة متحركة صالح');
+        return;
+      }
+
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('حجم الملف كبير قليلاً، اختر ملفاً أصغر من 4MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        selectedGifDataUrl = String(ev.target.result || '');
+        document.getElementById('srvGifFileLabel').textContent = file.name;
+        document.getElementById('srvGifPreviewImg').src = selectedGifDataUrl;
+        document.getElementById('srvGifPreviewBox').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedGif() {
+      selectedGifDataUrl = '';
+      const input = document.getElementById('srvGifFile');
+      if (input) input.value = '';
+      document.getElementById('srvGifFileLabel').textContent = 'اختر ملف صورة متحركة من جهازك...';
+      document.getElementById('srvGifPreviewImg').src = '';
+      document.getElementById('srvGifPreviewBox').classList.add('hidden');
+    }
 
     function loadServers() {
       try {
@@ -332,7 +358,9 @@
     function saveServers(list) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      } catch (_) {}
+      } catch (_) {
+        showToast('تعذر حفظ الصورة الكبيرة في المتصفح');
+      }
     }
 
     function getAvgRating(s) {
@@ -417,16 +445,10 @@
       if (page === 'cracked') {
         crackedBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer';
         mainBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer';
-        document.getElementById('pageBadge').textContent = 'metore · قسم الكراك';
-        document.getElementById('pageTitle').textContent = 'سيرفرات الكراك في metore';
-        document.getElementById('pageDesc').textContent = 'اضغط على النجوم لتقييم سيرفر الكراك وكتابة شرح مختصر في نافذة التقييم.';
         if (srvSectionSelect) srvSectionSelect.value = 'cracked';
       } else {
         mainBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer';
         crackedBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer';
-        document.getElementById('pageBadge').textContent = 'metore · تقييم داخل الموقع';
-        document.getElementById('pageTitle').textContent = 'السيرفرات حسب تقييم metore';
-        document.getElementById('pageDesc').textContent = 'اضغط على النجوم داخل أي بطاقة لتفتح نافذة التقييم وتكتب شرحك مباشرة في metore.';
         if (srvSectionSelect) srvSectionSelect.value = 'main';
       }
       renderServers();
@@ -438,7 +460,7 @@
         const active = btn.dataset.star === star;
         btn.className = active
           ? 'star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-zinc-300 text-zinc-950 transition cursor-pointer'
-          : 'star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-700/80 transition cursor-pointer';
+          : 'star-filter px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181b] hover:bg-[#242429] text-zinc-300 border border-zinc-800 transition cursor-pointer';
       });
       renderServers();
     }
@@ -495,9 +517,8 @@
         .replace(/"/g, '&quot;');
     }
 
-    function sanitizeUrl(url) {
-      const clean = String(url || '').trim();
-      return /^https?:\/\//i.test(clean) ? clean : '';
+    function isSafeImageData(src) {
+      return /^data:image\/(gif|webp|png|jpeg|jpg|bmp);base64,/i.test(String(src || '').trim());
     }
 
     function renderServers() {
@@ -548,10 +569,10 @@
       }
 
       grid.innerHTML = filtered.map(s => {
-        const safeGif = sanitizeUrl(s.gif);
-        const mediaBlock = safeGif
+        const imgSrc = isSafeImageData(s.gifData) ? s.gifData : '';
+        const mediaBlock = imgSrc
           ? `<div class="rounded-2xl overflow-hidden border border-zinc-700/80 bg-[#09090b] h-36">
-               <img src="${escapeHtml(safeGif)}" alt="${escapeHtml(s.name)}" loading="lazy"
+               <img src="${imgSrc}" alt="${escapeHtml(s.name)}"
                  onerror="this.parentElement.remove()"
                  class="w-full h-full object-cover" />
              </div>`
@@ -639,7 +660,6 @@
       const ip = document.getElementById('srvIp').value.trim();
       const section = document.getElementById('srvSection').value || currentPage;
       const category = document.getElementById('srvCategory').value.trim() || 'SMP';
-      const gif = sanitizeUrl(document.getElementById('srvGif').value);
       const desc = document.getElementById('srvDesc').value.trim() || 'سيرفر مضاف جاهز للتقييم داخل metore.';
 
       if (!name || !ip) return;
@@ -654,11 +674,12 @@
         ratingSum: 0,
         ratingCount: 0,
         reviews: [],
-        gif,
+        gifData: selectedGifDataUrl,
         desc
       });
       saveServers(list);
       e.target.reset();
+      clearSelectedGif();
       closeAddModal();
       switchPage(section);
       showToast(`تمت إضافة ${name} إلى metore`);
