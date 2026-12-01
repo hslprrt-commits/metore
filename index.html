@@ -42,6 +42,12 @@
       border-color: rgba(161, 161, 170, 0.45);
       background: rgba(28, 28, 32, 0.95);
     }
+    .section-divider {
+      border: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(161, 161, 170, 0.35), transparent);
+      margin: 0;
+    }
   </style>
 </head>
 <body class="pb-14">
@@ -82,6 +88,8 @@
     </div>
   </header>
 
+  <hr class="section-divider" />
+
   <!-- Main -->
   <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
 
@@ -110,11 +118,15 @@
       </div>
     </div>
 
+    <hr class="section-divider" />
+
     <!-- Count & Reset -->
     <div class="flex items-center justify-between text-xs text-zinc-400 px-1">
       <span id="serversCount">عرض 0 سيرفر</span>
       <button type="button" onclick="resetServers()" class="text-zinc-300 hover:text-zinc-100 hover:underline font-bold cursor-pointer">إعادة ضبط التقييمات والقائمة</button>
     </div>
+
+    <hr class="section-divider" />
 
     <!-- Grid -->
     <section id="serversGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
@@ -368,7 +380,7 @@
       }
     ];
 
-    const STORAGE_KEY = 'metore_servers_v15';
+    const STORAGE_KEY = 'metore_servers_v16';
 
     let currentPage = 'main';
     let activeStarFilter = 'ALL';
